@@ -34,3 +34,35 @@ nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);z-index:5;displa
  .xbody{gap:7px}.xbody p{margin:5px 0 12px}
 }
 @media(min-width:751px){.xbody .picture{width:min(46%,375px)}}
+.installBox{display:flex;align-items:center;gap:12px}
+#network{color:#50476f;font-size:12px;font-weight:600;white-space:nowrap}
+#offline{font-size:14px;padding:8px 12px;min-height:44px;background:var(--tint)}
+#main,#who,.field,.fields,.picker,.selectBox>span,.libItem>span,.sticky,.line>div,.card,.muscle-line>div,form{min-width:0;max-width:100%}
+.field input,.field select,.field textarea,.pickTop input,.pickTop select{min-width:0;max-width:100%;font-size:16px}
+.fields .field:has(input[name=target]){grid-column:1/-1}
+.field input[type=time],.field input[type=date]{-webkit-appearance:none;appearance:none;position:relative;text-align:left;width:100%;min-width:0}
+input::-webkit-date-and-time-value{text-align:left;min-width:0}
+.field textarea,.pickTop input,.pickTop select{display:block;width:100%;border-radius:13px;border:1px solid #d5d0e3;padding:11px;background:#faf9fd;color:inherit;font:inherit;font-size:16px;font-weight:400;margin:6px 0;resize:vertical;min-height:46px}
+.field textarea:focus{outline:2px solid #8e73d6}
+.selectBox{display:flex;justify-content:space-between;text-align:left;line-height:1.35;background:#faf9fd;border:1px solid #d5d0e3;width:100%;padding:12px 14px;margin:10px 0;overflow-wrap:anywhere}
+.selectBox b{font-size:15px}.selectBox small,.libItem small{font-weight:450;display:block;margin:4px 0 0;color:var(--sub);font-size:14px}
+.selectBox i{color:var(--violet);font-size:22px;font-style:normal;flex:none;line-height:1;align-self:center}
+dialog{max-height:88vh;max-height:88dvh;overflow-y:auto;scroll-padding:118px 0 86px;overflow-wrap:anywhere}
+dialog h2,dialog p,.exercise summary,.exercise p,.notice,td,main p{overflow-wrap:anywhere}
+.pickTop{position:sticky;top:-23px;padding:10px 0 9px;background:white;z-index:2;border-bottom:1px solid var(--line)}
+.pickTop .line{margin:0}.pickTop .link{min-height:38px;font-size:14px;padding:4px 0}
+.pickerFooter{display:flex;gap:10px;justify-content:space-between;position:sticky;bottom:-23px;padding:10px 0 14px;border-top:1px solid var(--line);margin-top:8px;background:white;z-index:2}
+.pickerFooter .primary{flex:1}
+.menuOptions,.libList{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;padding:6px 0}
+.pickrow,.libItem{width:100%;min-height:49px;justify-content:space-between;text-align:left;line-height:1.32;padding:12px 11px;font-weight:500;overflow-wrap:anywhere;border-radius:12px}
+.pickrow .icon,.libItem .icon{flex:none;color:var(--violet);width:20px}
+.pickrow[aria-pressed=false] svg{visibility:hidden}
+.pickrow[aria-pressed=true]{background:var(--tint);color:#472e98;font-weight:650}
+.libItem{gap:12px;padding:9px 3px;border-radius:0;border-bottom:1px solid var(--line)}
+.libItem span{flex:1}.libItem img{width:54px;height:60px;background:#101014;border-radius:10px;object-fit:contain}
+.loadTags{margin:15px 0}.loadTags summary{font-weight:650;color:var(--violet)}
+.addMove{width:100%;border:1px dashed #aa96ea;margin:2px 0 6px;min-height:52px}
+#reviewHealth:empty{display:none}
+@media(max-width:700px){.pickTop{top:-18px}.pickerFooter{bottom:-18px}.installBox{gap:7px}.pickrow{font-size:15px}.selectBox{padding:10px 11px}#offline{font-size:13px;padding:8px}.field input,.field select{font-size:16px}.actions.sticky{flex-wrap:wrap}.sticky button{padding:11px 12px}}
+@media(max-width:370px){.brand{font-size:18px;gap:5px}.installBox{gap:4px}#network{font-size:11px;max-width:62px;white-space:normal;text-align:right;line-height:1.2}#offline{font-size:12px;padding:6px}.sticky button{font-size:14px;padding:10px}.field select{padding-inline:6px}}
+@media (hover:hover){.pickrow:hover,.libItem:hover,.selectBox:hover{background:#f2effe}}

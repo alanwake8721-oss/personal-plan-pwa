@@ -17,16 +17,21 @@ globalThis.createPlanner = function createPlanner({conditions:C, exercises:X, fo
     if(!p||!p.confirm||!p.healthChecked) return {stop:['Заполните анкету и ответьте на вопросы о здоровье.'],diet};
     const has=(k)=>p.diseases.includes(k);
     if(p.age<18) stop.push('До 18 лет питание и нагрузку подбирают вместе с педиатром и специалистом по детскому спорту.');
-    if(p.symptoms.length)stop.push('Отложите занятия и обратитесь к врачу. Если сейчас болит грудь, трудно дышать или человек потерял сознание, вызовите экстренную помощь.');
+    if(p.symptoms.length){
+      stop.push('Вы отметили '+p.symptoms.map(k=>'«'+C.symptoms[k]+'»').join(', ')+'. Отложите занятия и обратитесь к врачу. Одного допуска к тренировкам при этих симптомах недостаточно.');
+      if(p.symptoms.some(k=>['stroke','neuro','chest','air','faint','thrombus'].includes(k)))stop.push('При боли в груди, выраженной одышке, потере сознания, признаках инсульта или новом онемении промежности с болью в спине нужна экстренная помощь. При новой боли с отёком одной ноги срочно обратитесь за медицинской помощью.');
+    }
     const excluded=p.diseases.filter(k=>C.diseases[k].stop).map(k=>C.diseases[k].name);
     if(excluded.length)stop.push(excluded.join(', ')+'. Нужен персональный план со специалистом.');
-    if(p.pain.includes('other'))stop.push('Сначала выясните причину боли у врача и уточните разрешённые движения.');
+    const unknownPain=p.pain.filter(k=>C.pain[k].stop).map(k=>'«'+C.pain[k].name+'»');
+    if(unknownPain.length)stop.push('Вы отметили '+unknownPain.join(', ')+'. Выясните причину боли у врача и уточните разрешённые движения.');
+    if(C.surgery[p.op].stop)stop.push(C.surgery[p.op].name+'. Нужен индивидуальный план реабилитации со специалистом.');
     if(p.op!=='none' && (!dateOK(p.opDate)||p.opDate>today))stop.push('Укажите дату прошедшей операции. До уточнения даты план закрыт.');
-    if(p.op!=='none' && !p.cleared)stop.push('После операции нужен допуск лечащего врача к физической нагрузке.');
+    if(p.op!=='none' && !p.cleared)stop.push(C.surgery[p.op].name+'. Для физической нагрузки нужно разрешение лечащего врача.');
     if(has('diast') && !p.exam)stop.push('При диастазе сначала пройдите очный осмотр у врача или физиотерапевта и получите разрешение на занятия.');
     if(has('bp') && !p.controlled)stop.push('При гипертонии уточните у врача, что давление под контролем и какие нагрузки допустимы.');
-    if((p.diseases.some(k=>k!=='diast'&&C.diseases[k].clear)||p.pain.length) && !p.cleared)
-      stop.push('Для указанных заболеваний или боли нужен допуск врача и границы нагрузки.');
+    if((p.diseases.some(k=>k!=='diast'&&C.diseases[k].clear)||p.pain.some(k=>!C.pain[k].stop)) && !p.cleared)
+      stop.push('Врач должен разрешить нагрузку с учётом отмеченных состояний ('+[...p.diseases.filter(k=>k!=='diast'&&C.diseases[k].clear).map(k=>C.diseases[k].name),...p.pain.map(k=>'боль — '+C.pain[k].name)].join(', ')+').');
     if((has('other')||p.op!=='none'||p.pain.length||p.diseases.some(k=>C.diseases[k].clear)) && !p.rulesChecked)
       stop.push('Уточните у врача, что вам нельзя делать. В анкете отметьте все запреты и подтвердите, что ничего не пропустили.');
     if((has('other')||p.op==='other')&&!p.bans.length&&!p.maxWeight&&!p.maxPulse)
@@ -37,7 +42,7 @@ globalThis.createPlanner = function createPlanner({conditions:C, exercises:X, fo
     if(kg(p)<18.5 || (p.goal==='loss'&&p.target/(p.height/100)**2<18.5))
       diet.push('Текущая или желаемая масса ниже обычного диапазона для взрослых. Обсудите питание и цель с врачом.');
     if(p.allergies.includes('other'))diet.push('В списке нет продукта, на который у вас аллергия. Пока меню составить нельзя. Проверьте состав с профильным специалистом.');
-    if(has('metabolic')||has('heart'))diet.push('При указанном диагнозе согласуйте рацион со специалистом. Автоподбор обычного меню приостановлен.');
+    if(has('metabolic')||has('heart')||has('rhythm'))diet.push('При указанном диагнозе согласуйте рацион со специалистом. Автоподбор обычного меню приостановлен.');
     if(p.goal==='loss' && p.target>=p.weight || p.goal==='gain' && p.target<=p.weight)diet.push('Желаемая масса не соответствует выбранной цели. Измените цель или вес в анкете.');
     return {stop,diet};
   }
@@ -160,6 +165,14 @@ globalThis.createPlanner = function createPlanner({conditions:C, exercises:X, fo
     if(p.bans.includes('pressure'))add(['strain','twist','lever','arch','curl','static'],'Ограничение нагрузки на брюшную стенку');
     if(p.op==='shoulder'||p.diseases.includes('shoulder')||p.pain.includes('shoulder'))add(['grip','floor'],'Ограничение нагрузки на плечо');
     if(p.bans.includes('axial'))add(['jump','impact','run','legload'],'Ограничение осевой нагрузки');
+    if(p.bans.includes('lower'))add(['knee','legload','single','pedal','hip','jump','run'],'Ограничение нагрузки на ноги');
+    if(p.bans.includes('impact'))add(['jump','run'],'Нельзя выполнять ударные движения');
+    if(p.bans.includes('external'))add(['external'],'Нельзя использовать отягощения');
+    if(p.bans.includes('armsupport'))add(['armsupport','floor'],'Исключена опора на руки');
+    if(p.bans.includes('floor'))add(['floor','kneel'],'Движения на полу исключены');
+    if(p.bans.includes('neck'))add(['axial','overhead','curl'],'Ограничение нагрузки на шею');
+    if(p.bans.includes('deep'))add(['kneel','pedal','deep'],'Ограничено глубокое сгибание колена');
+    if(p.diseases.length||p.pain.length||p.op!=='none'||p.bans.length||p.maxWeight||p.maxPulse)add(['advanced'],'Сложный вариант исключён при ограничениях');
     for(const k of p.bans)add([k],'Запрет врача «'+C.bans[k]+'»');
     return map;
   }
@@ -167,10 +180,11 @@ globalThis.createPlanner = function createPlanner({conditions:C, exercises:X, fo
   function reason(p,x,r,skip=[]){
     if(skip.includes(x.id))return 'Отмечен дискомфорт после упражнения';
     if(!allowedEquipment(p,x))return 'Другое оборудование';
-    if(x.tags.includes('advanced') && (p.level==='new'||p.active==='no'))return 'Требуется опыт';
+    if(x.tags.includes('advanced') && (p.level!=='advanced'||p.active==='no'))return 'Требуется опыт';
     const blocked=x.tags.find(tag=>r.has(tag));
     if(blocked)return r.get(blocked);
     if(p.maxWeight&&x.equipment==='gym'&&x.groups[0]!=='cardio')return 'Минимальное сопротивление тренажёра неизвестно';
+    if(p.maxWeight&&x.equipment==='home'&&x.tags.includes('external'))return 'Неизвестен вес отягощения';
     if(p.maxWeight&&x.equipment==='db'&&x.tags.includes('axial'))return 'Ограничение веса отягощения';
     return '';
   }
@@ -204,7 +218,8 @@ globalThis.createPlanner = function createPlanner({conditions:C, exercises:X, fo
     const rows=[],used=new Set();
     const focus=g=>Number(p.priorities[g]||0);
     const allowed=X.filter(x=>!reason(p,x,r,skip));
-    const cardio=allowed.find(x=>x.groups[0]==='cardio'&&x.equipment===p.equipment&&!x.tags.includes('impact'))||allowed.find(x=>x.groups[0]==='cardio'&&!x.tags.includes('impact'));
+    const cardioPool=allowed.filter(x=>x.groups[0]==='cardio'&&!x.tags.includes('impact'));
+    const cardio=cardioPool.find(x=>x.id===picks[block+'-'+week+'-'+day+'-cardio'])||cardioPool.find(x=>x.equipment===p.equipment)||cardioPool[0];
     const warm=15,cool=5,limit=p.duration-warm-cool;
     const wanted=major.filter(g=>mode==='all'||mode==='top'&&['back','chest','delts','bi','tri','abs'].includes(g)||mode==='low'&&['legs','hips','calf'].includes(g));
     const code=block+'-'+week+'-'+day;
@@ -265,7 +280,7 @@ globalThis.createPlanner = function createPlanner({conditions:C, exercises:X, fo
       rows.push({key,g,exercise,sets,reps:range+(exercise.tags.includes('each')?' на сторону':''),rest,effort,
         original,reason:exercise.id===original.id?'':why|| (picks[key]?'Замена по вашему выбору':'Подходящая вариация под оборудование и опыт')});
     }
-    for(const row of rows)row.alternatives=getCandidates(row.g,used).filter(x=>!x.tags.includes('advanced')||p.level==='advanced').slice(0,8);
+    for(const row of rows)row.alternatives=getCandidates(row.g,used).filter(x=>!x.tags.includes('advanced')||p.level==='advanced');
     if(restricted||skip.length||Object.keys(picks).length){
       const plain={...p,op:'none',diseases:[],bans:[],pain:[],maxPulse:0,maxWeight:0};
       const base=workout(plain,week,day,[],{},block,asOf);
@@ -293,7 +308,7 @@ globalThis.createPlanner = function createPlanner({conditions:C, exercises:X, fo
     if(mode==='move'||rows.length===0)minutes=Math.min(minutes,beginners?20:35);
     else minutes=Math.min(minutes,week===5?8:15);
     if(sore)minutes=Math.min(minutes,5);
-    return {week,day,date,mode,effort,rows,absent,minutes,cardio,warm,cool,sore,restricted,bonus,
+    return {week,day,date,mode,effort,rows,absent,minutes,cardio,cardioPool,warm,cool,sore,restricted,bonus,
       time:warm+cool+minutes+Math.ceil(usedSeconds/60),code,rest:false,
       stopped:(!rows.length&&!cardio)||logs.some(l=>l.pain>=4&&!l.reviewed)};
   }

@@ -1,6 +1,7 @@
 'use strict';
 (async()=>{
 const $=s=>document.querySelector(s), main=$('#main'), nav=$('#tabs'), dialog=$('#dialog');
+const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const key='personal-plan-local-1', esc=s=>String(s??'').replace(/[<>"'&]/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
 const el=(s,html)=>{ $(s).innerHTML=html };
 let timer;
@@ -9,7 +10,9 @@ const paths=['conditions','exercises','meals','foods'];
 let db;
 try{db=globalThis.BUNDLED||Object.fromEntries(await Promise.all(paths.map(async k=>{const r=await fetch('./'+k+'.json');if(!r.ok)throw Error();return [k,await r.json()]})))}
 catch{main.innerHTML='<h1>Не удалось открыть справочники</h1><p>Для первого запуска откройте ссылку приложения при подключённом интернете. Если вы открыли файл из архива, используйте отдельную копию для просмотра.</p>';return}
-try{ photos=db.pictures||await (await fetch('./pictures.json')).json() }catch{ photos={} }
+const imagesReady=db.pictures?Promise.resolve(db.pictures):fetch('./pictures.json').then(r=>r.ok?r.json():{}).catch(()=>({}));
+const earlyPictures=await Promise.race([imagesReady,new Promise(done=>setTimeout(()=>done(null),350))]);
+photos=earlyPictures||{};
 const api=createPlanner(db),C=db.conditions,F=db.foods,G=C.groups,meals=Object.fromEntries(db.meals.map(m=>[m.id,m]));
 const today=()=>{let t=new Date();return new Date(+t-t.getTimezoneOffset()*60000).toISOString().slice(0,10)};
 const weekday=d=>(new Date(d+'T12:00Z').getUTCDay()+6)%7, monday=()=>api.addDays(today(),-weekday(today()));
@@ -23,30 +26,91 @@ const ranges={age:[1,105],height:[90,245],weight:[25,320],target:[25,320],maxWei
 const numbers={sessions:[1,2,3,4,5,6],duration:[35,45,60,75,90],meals:[3,4,5,6],cooking:[10,15,25,35,45],budget:[1,2,3],activity:[1.2,1.375,1.55,1.725]};
 const blank=()=>({sex:'',age:'',height:'',weight:'',target:'',goal:'loss',percent:15,level:'new',active:'',activity:1.2,job:'',sleep:'23:00',wake:'07:00',usual:'',symptoms:[],diseases:[],pain:[],bans:[],op:'none',exam:false,cleared:false,rulesChecked:false,controlled:false,unmapped:false,maxWeight:0,maxPulse:0,opDate:'',healthChecked:false,confirm:false,priorities:{},sessions:3,duration:60,equipment:'gym',intensity:'moderate',start:monday(),from:'08:00',to:'20:00',meals:4,cooking:45,budget:3,diet:'all',allergies:[],dislike:[]});
 function valid(p){
- if(!p||Object.keys(blank()).some(k=>!Object.hasOwn(p,k)))return false;
+ if(!p||Object.keys(blank()).some(k=>!own(p,k)))return false;
  const every=(obj,fn)=>Object.entries(obj).every(([k,v])=>fn(p[k],v,k));
  return every(ranges,(v,[a,b])=>Number.isFinite(v)&&v>=a&&v<=b)&&Number.isInteger(p.age)&&
- every(numbers,(v,arr)=>arr.includes(v))&&every(options,(v,dict)=>Object.hasOwn(dict,v)&&['number','string'].includes(typeof v))&&
- every(lists,(v,dict)=>Array.isArray(v)&&v.every(i=>typeof i==='string'&&Object.hasOwn(dict,i)))&&
+ every(numbers,(v,arr)=>arr.includes(v))&&every(options,(v,dict)=>own(dict,v)&&['number','string'].includes(typeof v))&&
+ every(lists,(v,dict)=>Array.isArray(v)&&v.every(i=>typeof i==='string'&&own(dict,i)))&&
  boolKeys.every(k=>typeof p[k]==='boolean')&&p.confirm&&p.healthChecked&&
  ['sleep','wake','from','to'].every(k=>typeof p[k]==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(p[k]))&&
  ['job','usual'].every(k=>typeof p[k]==='string'&&p[k].length<=300)&&
  api.dateOK(p.start)&&!weekday(p.start)&&(p.opDate===''||api.dateOK(p.opDate))&&
  ({loss:[10,15,20],gain:[5,7,10],keep:[0]})[p.goal].includes(p.percent)&&
- p.priorities&&Object.entries(p.priorities).every(([k,v])=>Object.hasOwn(G,k)&&[0,1,2].includes(v))
+ p.priorities&&Object.entries(p.priorities).every(([k,v])=>own(G,k)&&[0,1,2].includes(v))
 }
-const empty=()=>({version:1,profile:null,choice:{},picks:{},logs:[],diary:[],mass:[],change:0,pictures:true});
+const exerciseTypes={reps:'Повторения',each:'Повторения на каждую сторону',hold:'Удержание в секундах'};
+const tagNames={external:'Есть вес или сопротивление тренажёра',grip:'Нужно держать рукоять или вес в руках',shoulder:'Нагрузка на плечи',overhead:'Руки поднимаются выше головы',armsupport:'Опора на руки',axial:'Нагрузка сверху вниз на позвоночник',hinge:'Наклон от бёдер',arch:'Прогиб спины',curl:'Сгибание корпуса вперёд',twist:'Разворот корпуса',pressure:'Сильное напряжение живота',strain:'Требует большого усилия',legload:'Опора на ноги стоя',knee:'Сгибание колена',deep:'Глубокое сгибание колена',hip:'Нагрузка на тазобедренный сустав',kneel:'Опора на колено',single:'Опора на одну ногу',floor:'Упражнение на полу',jump:'Прыжки',run:'Бег',neck:'Нагрузка на шею',advanced:'Для опытных'};
+function extraValid(s){
+ if(s.custom===undefined)s.custom=[];
+ if(s.added===undefined)s.added={};
+ if(!Array.isArray(s.custom)||!s.added||typeof s.added!=='object'||Array.isArray(s.added))return false;
+ if(!s.custom.every(x=>typeof x.id==='string'&&/^mine[a-z0-9]{5,32}$/.test(x.id)&&typeof x.title==='string'&&x.title.trim()&&x.title.length<=80&&typeof x.hint==='string'&&x.hint.trim()&&x.hint.length<=400&&typeof x.g==='string'&&own(G,x.g)&&typeof x.unit==='string'&&own(exerciseTypes,x.unit)&&typeof x.place==='string'&&own(equip,x.place)&&Array.isArray(x.tags)&&x.tags.every(k=>typeof k==='string'&&own(tagNames,k))))return false;
+ const ids=new Set(s.custom.map(x=>x.id));
+ return ids.size===s.custom.length&&Object.entries(s.added).every(([k,arr])=>/^[12]-[1-5]-[0-6]$/.test(k)&&Array.isArray(arr)&&arr.length<=6&&new Set(arr.map(x=>x.id)).size===arr.length&&arr.every(x=>
+ typeof x.id==='string'&&(ids.has(x.id)||own(api.byId,x.id))&&Number.isInteger(x.sets)&&x.sets>=1&&x.sets<=4&&Number.isInteger(x.amount)&&x.amount>=1&&x.amount<=60&&[60,90,120,150,180].includes(x.rest)))
+}
+function manual(x){
+ const t=new Set(x.tags);
+ if(['legs','hips','calf'].includes(x.g))t.add('lower');
+ if(['delts','chest','back','bi','tri'].includes(x.g))t.add('shoulder');
+ if(x.g==='abs')t.add('pressure');
+ if(x.place!=='home'){t.add('external');t.add('grip')}
+ if(t.has('strain'))t.add('pressure');
+ if(t.has('jump')||t.has('run'))t.add('impact');
+ if(x.unit==='each')t.add('each');if(x.unit==='hold')t.add('static');
+ return {custom:true,id:x.id,name:esc(x.title),plain:x.title,groups:[x.g],tech:esc(x.hint),equipment:x.place,tags:[...t],pictures:[]}
+}
+const itemById=id=>api.byId[id]||data.custom.map(manual).find(x=>x.id===id);
+const logName=id=>itemById(id)?.name||'Сохранённое упражнение';
+const manualRule=(x,w)=>{
+ if(!x||!w||w.rest||w.stopped||w.mode==='move'||plan.stop.length||stopped())return 'На этот день нельзя добавить силовое упражнение.';
+ if(x.groups[0]==='cardio')return 'Для этого упражнения откройте замену кардио.';
+ if(x.custom&&w.restricted)return 'Сейчас в тренировку можно добавить только упражнения из нашей базы. У своего упражнения приложение не может проверить все ограничения. Его можно сохранить и обсудить со специалистом.';
+ const reason=api.reason(p,x,api.restrictions(p),data.logs.filter(l=>l.pain).map(l=>l.exercise));
+ if(reason)return reason;
+ if(w.rows.some(r=>r.exercise.id===x.id))return 'Уже есть в занятии.';
+ return ''
+};
+function addRow(w,a){
+ const x=itemById(a.id),why=manualRule(x,w);if(why)return why;
+ const hold=x.tags.includes('static')||x.id==='anti',each=x.tags.includes('each');
+ const cap=(w.sore||w.week===5)?1:(w.restricted||p.level==='new'||p.active==='no')?2:4;
+ if(a.sets>cap)return 'Для этого занятия максимум подходов — '+cap+'.';
+ if(a.amount>(hold? (w.restricted?20:60):(w.restricted?12:20)))return 'Уменьшите число повторений или время удержания.';
+ if(w.restricted&&a.rest<90)return 'Оставьте не менее 90 секунд на отдых.';
+ const cost=Math.ceil(((hold?a.amount:a.amount*4)*(each?2:1)*a.sets+(a.sets-1)*a.rest+45)/60);
+ const trim=Math.min(Math.max(0,w.minutes-5),Math.max(0,w.time+cost-p.duration));
+ if(w.time+cost-trim>p.duration)return 'Это добавит '+cost+' мин. Свободно '+(p.duration-w.time)+' мин. Уменьшите объём или замените упражнение в программе.';
+ w.minutes-=trim;w.time-=trim;
+ w.rows.push({exercise:x,key:w.code+'-extra',g:x.groups[0],sets:a.sets,reps:a.amount+(hold?' с':x.id==='breath'?' дыхательных циклов':'')+(each?' на сторону':''),rest:a.rest,effort:w.effort,manual:true,reason:'Добавлено вручную на этот день',original:null,alternatives:[]});
+ w.time+=cost;
+ w.absent=w.absent.filter(y=>!x.groups.includes(y.g));
+ w.rows.forEach(r=>r.alternatives=r.alternatives.filter(y=>y.id!==x.id));
+ return ''
+}
+function session(d=day){
+ const w=api.workout(p,week,d,data.logs,data.picks,block);
+ if(w.rest||w.stopped||!w.code)return w;
+ w.omitted=[];
+ for(const a of data.added[w.code]||[]){
+  const why=addRow(w,a);
+  if(why)w.omitted.push({id:a.id,why})
+ }
+ return w
+}
+
+const empty=()=>({version:1,profile:null,custom:[],added:{},choice:{},picks:{},logs:[],diary:[],mass:[],change:0,pictures:true});
 let data=empty(),damaged=false,temporary=false;
 function parse(raw){
  const s=JSON.parse(raw),inRange=(n,a,b)=>typeof n==='number'&&n>=a&&n<=b,check=v=>{if(!v)throw Error('Формат данных не подходит')};
- check(s.version===1&&valid(s.profile)&&typeof s.pictures==='boolean'&&[-200,-100,0,100,200].includes(s.change));
+ check(extraValid(s)&&s.version===1&&valid(s.profile)&&typeof s.pictures==='boolean'&&[-200,-100,0,100,200].includes(s.change));
  const real=d=>api.dateOK(d)&&d<=today();
  for(const arr of [s.diary,s.mass,s.logs])check(Array.isArray(arr)&&arr.length<=5000&&arr.every(x=>real(x.date))&&new Set(arr.map(x=>x.date)).size===arr.length);
- for(const l of s.logs)check(api.dateOK(l.plan)&&[1,2].includes(l.block)&&[1,2,3,4,5].includes(l.week)&&Number.isInteger(l.day)&&inRange(l.day,0,6)&&l.date===api.addDays(l.plan,(l.block-1)*35+(l.week-1)*7+l.day)&&inRange(l.pain,0,10)&&inRange(l.effort,1,10)&&typeof l.exercise==='string'&&Object.hasOwn(api.byId,l.exercise)&&(!l.reviewed||l.reviewed===true));
+ for(const l of s.logs)check(api.dateOK(l.plan)&&[1,2].includes(l.block)&&[1,2,3,4,5].includes(l.week)&&Number.isInteger(l.day)&&inRange(l.day,0,6)&&l.date===api.addDays(l.plan,(l.block-1)*35+(l.week-1)*7+l.day)&&inRange(l.pain,0,10)&&inRange(l.effort,1,10)&&typeof l.exercise==='string'&&(own(api.byId,l.exercise)||s.custom.some(x=>x.id===l.exercise))&&(!l.reviewed||l.reviewed===true));
  for(const f of s.diary)check(['k','p','f','c'].every(k=>inRange(f[k],0,20000))&&typeof f.desc==='string'&&f.desc.length<=300);
  for(const f of s.mass)check(inRange(f.kg,25,320));
  check(Object.entries(s.choice).every(([k,v])=>/^[0-6]$/.test(k)&&[0,1].includes(v)));
- check(Object.entries(s.picks).every(([k,v])=>/^[12]-[1-5]-[0-6]-[a-z]+$/.test(k)&&typeof v==='string'&&Object.hasOwn(api.byId,v)));
+ check(Object.entries(s.picks).every(([k,v])=>/^[12]-[1-5]-[0-6]-[a-z]+$/.test(k)&&typeof v==='string'&&own(api.byId,v)));
  return Object.fromEntries(Object.keys(empty()).map(k=>[k,s[k]]))
 }
 let people=[],active=-1,nickname='',adding=false,serial='';
@@ -108,7 +172,50 @@ const numeric=(k,name,optional=false)=>input(k,name,'number',optional&&!draft[k]
 const select=(k,name,obj=options[k],v=draft[k])=>`<label class="field">${name}<select required name="${k}">${v===''?'<option value="">Выберите</option>':''}${optionsHTML(obj,v)}</select></label>`;
 const seq=(k,name,end='')=>select(k,name,Object.fromEntries(numbers[k].map(n=>[n,n+end])));
 const tick=(k,name,required='')=>`<label class="tick"><input type="checkbox" name="${k}" ${draft[k]?'checked':''} ${required}>${esc(name)}</label>`;
-const checks=(k,title)=>`<fieldset><legend>${title}</legend><div class="checks">${Object.entries(lists[k]).map(([id,a])=>`<label class="tick"><input name="${k}" type="checkbox" value="${id}" ${draft[k].includes(id)?'checked':''}>${esc(a.name||a)}</label>`).join('')}</div></fieldset>`;
+const pickLabel=(k,id)=>lists[k][id].name||lists[k][id];
+const pickNames=(k,keys)=>keys.length?keys.map(id=>pickLabel(k,id)).join(' · '):'Ничего не выбрано';
+const checks=(k,title)=>`<div class="picker">${button('picker',`<span><b>${title}</b><small id="picked-${k}">${esc(pickNames(k,draft[k]))}</small></span><i aria-hidden="true">⌄</i>`,k,'selectBox')}</div>`;
+const fold=s=>String(s).toLocaleLowerCase('ru').replace(/ё/g,'е').trim();
+let pickState=null;
+function openPicker(k,title){
+ pickState={k,keys:new Set(draft[k])};
+ modal(title,`<div class="pickTop"><input type="search" aria-label="Поиск по списку" id="finditem" placeholder="Начните вводить название"><div class="line"><small id="selectionCount"></small>${button('clearPicker','Снять выбор','','link')}</div></div><div class="menuOptions">${Object.keys(lists[k]).map(id=>button('toggleItem',`<span>${esc(pickLabel(k,id))}</span>${icon('check')}`,id,'pickrow')).join('')}</div>
+ <p hidden id="noitems">Совпадений нет. Попробуйте другое слово или найдите пункт «Другое».</p>
+ <div class="pickerFooter">${button('close','Отмена')+primary('applyPicker','Готово')}</div>`);
+ markPicked()
+}
+function markPicked(){
+ for(const b of dialog.querySelectorAll('.pickrow'))b.setAttribute('aria-pressed',String(pickState.keys.has(b.dataset.value)));
+ $('#selectionCount').textContent='Выбрано — '+pickState.keys.size
+}
+function healthText(s){
+ const issues=api.screen({...s,healthChecked:true,confirm:true},today()).stop;
+ if(!issues.length)return '';
+ return `<div class="notice warn"><strong>Пока план составить нельзя</strong>${list(issues)}<p>Анкету можно заполнить до конца. Если отметили что-то случайно, поправьте ответ. Не снимайте ограничения ради плана.</p></div>`
+}
+function updateConditions(){
+ if(!draft||step!==1||!$('#survey'))return;
+ const f=new FormData($('#survey'));
+ const next={...draft,op:f.get('op'),opDate:f.get('opDate')||'',maxWeight:+f.get('maxWeight'),maxPulse:+f.get('maxPulse')};
+ for(const k of boolKeys)next[k]=f.has(k);
+ const needs=next.diseases.some(k=>C.diseases[k].clear&&k!=='diast')||next.pain.length||next.op!=='none';
+ for(const [key,visible] of Object.entries({opDate:next.op!=='none',cleared:needs,exam:next.diseases.includes('diast'),controlled:next.diseases.includes('bp'),rulesChecked:needs||next.diseases.includes('diast')||next.bans.length||!!next.maxPulse||!!next.maxWeight})){
+  const input=$('#survey [name="'+key+'"]');
+  if(input)input.closest('label').hidden=!visible
+ }
+ el('#reviewHealth',healthText(next))
+}
+document.addEventListener('input',e=>{
+ if(e.target.id==='finditem'){
+  const q=fold(e.target.value);let count=0;
+  for(const a of dialog.querySelectorAll('.pickrow')){
+   a.hidden=!fold(a.textContent).includes(q);if(!a.hidden)count++
+  }
+  $('#noitems').hidden=count>0
+ }
+ if(e.target.id==='exerciseFilter')filterLibrary();
+ if(step===1&&draft&&e.target.closest('#survey'))updateConditions()
+});
 const section=(cap,content,open=false)=>`<details class="card" ${open?'open':''}><summary>${cap}</summary>${content}</details>`;
 const submit=title=>`<button type="submit" class="primary">${title} ${icon('arrow')}</button>`;
 const policy='Анкета и дневник остаются в этом браузере на этом устройстве. Сервер не получает ваши ответы. После очистки данных браузера записи могут исчезнуть. В профиле можно сохранить копию или удалить записи. Защитите устройство паролем.';
@@ -124,27 +231,28 @@ const mapHTML=()=>`<div class="muscle-map">${bodyMap(draft.priorities)}<div><div
  ${Object.entries(G).map(([k,v])=>`<div class="muscle-line"><b>${v}</b> <div>${priority.map((q,i)=>`<button aria-label="${v}, ${q}" aria-pressed="${(draft.priorities[k]||0)===i}" type="button" data-act="priority" data-value="${k}${i}" class="lv${i}"></button>`).join('')}</div></div>`).join('')}</div></div>`;
 function questionnaire(){
  const contents=[
- ()=>`<article class="card">${input('nickname','Имя или псевдоним','text',nickname,'placeholder="Например, Саша"')}<small>Тренер может завести отдельный профиль для каждого человека. Сохраняйте чужие данные только с согласия владельца.</small><div class="fields">${select('sex','Пол')+numeric('age','Возраст, лет')+numeric('height','Рост, см')+numeric('weight','Вес, кг')+numeric('target','Желаемый вес, кг')+select('goal','Цель')}</div><div id="percent">${percentSelect()}</div><small>Если хотите похудеть, начните с небольшого снижения на 10–15%. Если хотите набрать вес, можно начать с прибавки в 5%.</small><p>Вес меняется в целом. Выбранные мышцы можно укреплять, но нельзя выбирать, откуда уйдёт жир.</p></article>
+ ()=>`<article class="card">${input('nickname','Имя или псевдоним','text',nickname,'placeholder="Например, Саша"')}<small>Тренер может завести отдельный профиль для каждого человека. Сохраняйте чужие данные только с согласия владельца.</small><div class="fields">${select('sex','Пол')+numeric('age','Возраст, лет')+numeric('height','Рост, см')+numeric('weight','Вес, кг')+numeric('target','Желаемый вес, кг')}</div>${select('goal','Цель')}<div id="percent">${percentSelect()}</div><small>Если хотите похудеть, начните с небольшого снижения на 10–15%. Если хотите набрать вес, можно начать с прибавки в 5%.</small><p>Вес меняется в целом. Выбранные мышцы можно укреплять, но нельзя выбирать, откуда уйдёт жир.</p></article>
  <article class="card"><h2>Обычный день</h2>${select('active','За последние 3 месяца вы занимались хотя бы 3 раза в неделю по 30 минут с заметной нагрузкой?')+select('level','Уровень подготовки')+select('activity','Как много вы двигаетесь за день?')+input('job','График и характер работы','text',draft.job,'placeholder="Например, за компьютером с 9 до 18"')}<div class="fields">${input('sleep','Засыпаю','time')+input('wake','Просыпаюсь','time')}</div>${input('usual','Как обычно питаетесь','text',draft.usual,'placeholder="Например, три раза в день, обедаю на работе"')}<small>Текст сохраняется для дневника. Для расчёта выберите ограничения на следующих шагах.</small></article>`,
  ()=>`${note('При боли в груди, потере сознания или выраженной одышке сейчас нужна экстренная помощь. Прекратите нагрузку.','warn')}
- <article class="card">${checks('symptoms','Что беспокоит сейчас или было недавно?')+checks('diseases','Диагнозы и состояния')+checks('pain','Где возникает боль?')}<p>Если ничего из перечисленного нет, оставьте пункты пустыми.</p></article>
- <article class="card"><h2>Операции и обследования</h2>${select('op','Операция')+input('opDate','Дата операции, если была','date',draft.opDate,'max="'+today()+'"')}${tick('cleared','Врач разрешил тренироваться с учётом перечисленных состояний')+tick('exam','При диастазе врач или физиотерапевт осмотрел меня и разрешил занятия')+tick('controlled','Врач подтвердил, что давление под контролем')}</article>
+ <div class="card"><h2>Что важно учесть</h2><p>Откройте нужную строку. Можно выбрать несколько ответов и нажать «Готово».</p>${checks('symptoms','Тревожные симптомы сейчас или недавно')+checks('diseases','Диагнозы и состояния')+checks('pain','Где возникает боль?')}<p>Если ничего из перечисленного нет, оставьте строки пустыми.</p></div>
+ <article class="card"><h2>Операции и допуск врача</h2>${select('op','Операция')+input('opDate','Дата операции, если была','date',draft.opDate,'max="'+today()+'"')}${tick('cleared','Врач разрешил тренироваться с учётом перечисленных состояний')+tick('exam','При диастазе врач или физиотерапевт осмотрел меня и разрешил занятия')+tick('controlled','Врач подтвердил, что давление под контролем')}</article>
  <article class="card">${checks('bans','Что запретил врач?')}<p>Пределы укажите только по назначению врача. Если предела нет, оставьте поле пустым.</p><div class="fields">${numeric('maxWeight','Вес снарядов, кг',true)+numeric('maxPulse','Пульс, уд/мин',true)}</div>${tick('unmapped','Есть другие ограничения или несколько операций, которые нельзя указать здесь')+tick('rulesChecked','Я уточнил(а) и внёс(ла) все ограничения специалиста')+tick('healthChecked','Я проверил(а) все пункты о здоровье','required')}</article>`,
  ()=>`<article class="card"><div class="fields">${seq('sessions','Занятий в неделю')+seq('duration','Время на занятие',' мин')}</div>${select('equipment','Оборудование')+select('intensity','Желаемая нагрузка')+input('start','Начало цикла, понедельник','date')}<small>Время включает разминку и спокойное завершение занятия. Если у вас только одно занятие в неделю, каждую группу мышц получится нагрузить один раз.</small></article><article class="card"><h2>Какие мышцы хотите укрепить?</h2><p>Красным отметьте, над чем хотите работать больше всего. Жёлтым — что тоже важно. Зелёным оставьте то, что устраивает. Нажмите на рисунок или цвет рядом с названием.</p><div id="map">${mapHTML()}</div></article>`,
  ()=>`<article class="card">${seq('meals','Приёмов пищи в день')}<div class="fields">${input('from','Первый приём','time')+input('to','Последний приём','time')}</div>${select('diet','Тип питания')+seq('cooking','Время на одно блюдо',' мин')+select('budget','Бюджет на продукты')}<p>Цены в магазинах различаются, поэтому бюджет примерный. Время на готовку указано для уже сваренной фасоли, нута и других бобовых.</p></article>
  <article class="card">${checks('allergies','Пищевые аллергии и исключения')}<p>При тяжёлой аллергии обсудите выбор со специалистом. Проверьте состав и следы аллергенов на упаковках.</p></article>
- ${section('Какие продукты убрать из меню?',checks('dislike','Исключить продукты'))}
+ <article class="card">${checks('dislike','Какие продукты убрать из меню?')}</article>
  <article class="card"><p>${policy}</p>${tick('confirm','Ответы верны. Понимаю, что приложение не заменяет врача.','required')}</article>`
  ];
  return `<div class="steps">${[0,1,2,3].map(i=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div>${heading('Анкета · '+(step+1)+' из 4',['О вас и вашей цели','Здоровье и ограничения','Тренировки','Ваше питание'][step])}
- <form id="survey">${contents[step]()}<div class="actions sticky">${button(step?'prev':'cancel',step?'Назад':'Отмена')+submit(step===3?'Составить план':'Дальше')}</div></form>`
+ <form id="survey">${contents[step]()}${step===1?'<div id="reviewHealth" aria-live="polite"></div>':''}${step===3?healthText(draft):''}<div class="actions sticky">${button(step?'prev':'cancel',step?'Назад':'Отмена')+submit(step===3?'Составить план':'Дальше')}</div></form>`
 }
 function collect(){
  const form=$('#survey'),fd=new FormData(form);if(fd.has('nickname'))nickname=cleanName(fd.get('nickname'));
  for(const k of Object.keys(draft))if(form.elements.namedItem(k)){
-  if(Object.hasOwn(lists,k))draft[k]=fd.getAll(k);
+  if(own(lists,k))draft[k]=fd.getAll(k);
   else if(boolKeys.includes(k))draft[k]=fd.has(k);
-  else if(Object.hasOwn(ranges,k)||Object.hasOwn(numbers,k)||k==='percent') draft[k]=Number(fd.get(k));
+  else if(own(ranges,k)||own(numbers,k)||k==='percent') draft[k]=Number(fd.get(k));
+  else if(['sleep','wake','from','to'].includes(k))draft[k]=String(fd.get(k)).slice(0,5);
   else draft[k]=fd.get(k)
  }
  if(draft.op==='none')draft.opDate=''
@@ -153,10 +261,9 @@ function finish(){
  if(!valid(draft)){message('Проверьте поля и ответы о здоровье.');return}
  if(adding||!entry()){data=empty();const name=unique(nickname);people.push({name,data});active=people.length-1}
  else entry().name=unique(nickname||label(),active);
- data.profile=draft;draft=null;adding=false;data.picks={};data.choice={};data.change=0;save();rebuild();resetDate();tab='home';render()
+ if(data.profile?.start!==draft.start)data.added={};data.profile=draft;draft=null;adding=false;data.picks={};data.choice={};data.change=0;save();rebuild();resetDate();tab='home';render()
 }
 const wday=(d=day)=>api.addDays(p.start,(block-1)*35+(week-1)*7+d);
-const session=(d=day)=>api.workout(p,week,d,data.logs,data.picks,block);
 const hasLog=d=>data.logs.find(l=>l.date===wday(d));
 const stopped=()=>data.logs.find(x=>x.pain>=4&&!x.reviewed);
 const training=d=>api.schedules[p.sessions].includes(d);
@@ -172,7 +279,16 @@ const mayProgress=()=>firstLogs().length===p.sessions*5&&firstLogs().every(l=>l.
 const exerciseLine=w=>w.rest?'День восстановления':w.stopped?'Пауза в нагрузке':names[w.mode]+' · '+w.time+' мин';
 const list=(arr)=>`<ul>${arr.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`;
 function guard(){
- return `${heading('Здоровье','Сначала консультация')}<article class="card">${list(plan.stop)}<p>Приложение не заменяет врача. Тренировки и автоматический расчёт питания приостановлены.</p>${primary('edit','Проверить ответы')}</article>${storagePanel()}`
+ return `${heading('Анкета сохранена','План на паузе')}<article class="card"><h2>Что остановило расчёт</h2>${list(plan.stop)}
+ ${primary('healthEdit','Проверить ответы о здоровье')}<p>Исправьте только случайные отметки. Укажите разрешение врача, если вы его получили. При тревожных симптомах занятия и автоматический расчёт питания останутся закрыты.</p>
+ ${button('edit','Открыть анкету с начала')}</article>
+ <p>Профили и сохранённые записи доступны внизу экрана. Приложение не заменяет врача.</p>`
+}
+function limited(){
+ if(tab==='diary')return `${heading('Сохранённые записи','Дневник')}<article class="card"><h2>История тренировок</h2>${data.logs.length?data.logs.slice().sort(newer).map(l=>`<p>${nice(l.date,true)} · ${logName(l.exercise)}<br>Усилие ${l.effort}/10 · боль ${l.pain}/10</p>`).join(''):'<p>Записей пока нет.</p>'}
+ <p>Пока план на паузе, новые тренировки и расчёты недоступны. Сохранённые данные можно скачать в профиле.</p>${jump('home','Почему план на паузе')}</article>`;
+ if(tab==='profile')return heading('Мои данные','Профиль')+primary('healthEdit','Проверить ответы о здоровье')+button('edit','Вся анкета')+storagePanel();
+ return guard()
 }
 const safety=()=>note('Остановитесь при боли, головокружении, необычной одышке или слабости. При боли в груди, обмороке или выраженной одышке вызовите экстренную помощь. '+(p.diseases.includes('diast')?'При диастазе прекратите упражнение и при появлении валика по средней линии живота. Обсудите технику со специалистом. ':'')+'Не задерживайте дыхание. Приложение не заменяет врача.','warn');
 const jump=(a,t)=>button('tab',t+' '+icon('arrow'),a,'link');
@@ -202,9 +318,9 @@ function comparison(w){
 }
 function rowHTML(r,i){
  const x=r.exercise;
- return `<details class="card exercise" ${!i?'open':''}><summary>${data.pictures&&photos[x.pictures?.at(-1)]?'<img class="thumb" src="'+photos[x.pictures.at(-1)]+'" alt="">':''}<span class="index">${i+1}</span><span>${x.name}<small>${r.sets} ${r.sets===1?"подход":"подхода"} по ${r.reps}${/^\d+$/.test(r.reps)?" раз":""} · отдых ${r.rest} с · усилие ${r.effort}/10</small></span></summary>
+ return `<details class="card exercise" id="extra-${x.id}" ${!i?'open':''}><summary>${data.pictures&&photos[x.pictures?.at(-1)]?'<img class="thumb" src="'+photos[x.pictures.at(-1)]+'" alt="">':''}<span class="index">${i+1}</span><span>${x.name}<small>${r.sets} ${r.sets===1?"подход":"подхода"} по ${r.reps}${/^\d+$/.test(r.reps)?" раз":""} · отдых ${r.rest} с · усилие ${r.effort}/10</small></span></summary>
  <div class="xbody">${data.pictures?exercisePicture(x):''}<div><b class="lv${p.priorities[r.g]||0}">${x.groups.map(g=>G[g]).join(', ')}</b><p>${x.tech}</p>${r.reason?note(r.reason):''}
- ${r.alternatives.length?button('swap',icon('swap')+' Заменить',i):'<small>Другой подходящей замены нет. При дискомфорте пропустите упражнение.</small>'}</div></div></details>`
+ ${r.manual?(hasLog(day)?'':button('dropExtra','Убрать из занятия',x.id,'danger')):r.alternatives.length?button('swap',icon('swap')+' Заменить',i):'<small>Другой подходящей замены нет. При дискомфорте пропустите упражнение.</small>'}</div></div></details>`
 }
 function work(){
  const w=session(),l=hasLog(day);
@@ -221,8 +337,8 @@ function work(){
  ${limits()?note(limits(),'warn'):''}${w.sore?note('После последней оценки снизили нагрузку. Упражнения, вызвавшие боль, исключены. Если боль не прошла, отложите занятие и обратитесь к врачу.','warn'):''}
  ${safety()}
  <p class="efforthelp">${w.effort<=4?'Занимайтесь легко. Вы должны говорить полными фразами.':w.effort<=6?'В конце подхода у вас должны оставаться силы ещё на несколько повторений.':'Работайте с запасом. Снизьте вес, если не получается сохранить технику.'} Нажмите на упражнение, чтобы увидеть движения и подсказки.</p><article class="card"><h3>Разминка · ${w.warm} мин</h3><p>${w.cardio?'Начните спокойно. Первые 5 минут — '+w.cardio.name+'. Ещё 5 минут мягко подвигайте руками и ногами в разрешённых направлениях. Последние 5 минут повторите первые движения без веса.':'Только согласованные со специалистом движения. 5 минут мягких движений в доступных суставах, затем 10 минут репетиции разрешённых упражнений без веса.'}</p></article>
- ${w.rows.map(rowHTML).join('')}
- ${w.minutes?`<article class="card"><h3>Кардио · ${w.minutes} мин</h3><div class="xbody">${data.pictures?exercisePicture(w.cardio):''}<p>${w.cardio.name}. ${w.cardio.tech} Темп разговорный, усилие до ${Math.min(w.effort,4)}/10.</p></div></article>`:!w.cardio?note('Подходящего кардио в базе нет. Обсудите доступный вариант со специалистом.'):'<p>Кардио можно провести отдельно в другой день в комфортном темпе.</p>'}
+ ${w.rows.map(rowHTML).join('')}${(w.omitted||[]).map(o=>note(logName(o.id)+' · '+esc(o.why),'warn')+(l?'':button('dropExtra','Убрать из занятия',o.id))).join('')}${w.mode!=='move'&&!l?button('chooseMore','+ Добавить упражнение','','soft addMove'):''}
+ ${w.minutes?`<article class="card"><h3>Кардио · ${w.minutes} мин</h3><div class="xbody">${data.pictures?exercisePicture(w.cardio):''}<p>${w.cardio.name}. ${w.cardio.tech} Темп разговорный, усилие до ${Math.min(w.effort,4)}/10.</p></div>${w.cardioPool.length>1&&!l?button('pickCardio','Заменить кардио'):''}</article>`:!w.cardio?note('Подходящего кардио в базе нет. Обсудите доступный вариант со специалистом.'):'<p>Кардио можно провести отдельно в другой день в комфортном темпе.</p>'}
  <article class="card"><h3>Заминка · ${w.cool} мин</h3><p>Постепенно замедлите движения, снимите сопротивление. Спокойно дышите до восстановления обычного ритма.</p>
  ${w.date<=today()?primary('log',l?'Изменить оценку':'Оценить занятие '+icon('check')):'<p>Оценить занятие можно с '+nice(w.date)+'.</p>'}</article>
  ${w.mode==='move'?'':comparison(w)}${volume()}`
@@ -232,7 +348,7 @@ function logDialog(){
  if(w.rest||w.stopped||stopped()||w.date>today())return;
  const arr=w.rows.map(r=>r.exercise);if(w.cardio)arr.push(w.cardio);
  modal('Как прошло занятие?',`<form id="log"><p>${nice(w.date)} · Оцените всё занятие. При боли укажите упражнение, на котором она появилась.</p>
- ${select('exercise','Упражнение или самое трудное движение',Object.fromEntries(arr.map(x=>[x.id,x.name])),l?.exercise||'')+select('effort','Усилие от 1 до 10',Object.fromEntries(Array.from({length:10},(_,i)=>[i+1,i+1])),l?.effort??'')+select('pain','Боль от 0 до 10',{0:'0 · Боли нет',...Object.fromEntries(Array.from({length:10},(_,i)=>[i+1,i+1]))},l?.pain??'')}
+ ${select('exercise','Упражнение или самое трудное движение',Object.fromEntries(arr.map(x=>[x.id,x.plain||x.name])),l?.exercise||'')+select('effort','Усилие от 1 до 10',Object.fromEntries(Array.from({length:10},(_,i)=>[i+1,i+1])),l?.effort??'')+select('pain','Боль от 0 до 10',{0:'0 · Боли нет',...Object.fromEntries(Array.from({length:10},(_,i)=>[i+1,i+1]))},l?.pain??'')}
  <p>При боли остановитесь. При сохраняющейся боли обратитесь к врачу. После оценки от 4 дальнейшие занятия приостановятся до консультации.</p>${submit('Сохранить оценку')}</form>`)
 }
 function formula(){
@@ -291,7 +407,7 @@ function diary(){
  const avg=data.diary.length?Object.fromEntries(['k','p','f','c'].map(k=>[k,mean(data.diary,k)])):null;
  return `${heading('Динамика и самочувствие','Дневник')}
  ${stopped()?note('Оценка боли '+stopped().pain+'/10. Прекратите тренировку и обратитесь к врачу. После консультации обновите анкету и отметьте полученный допуск.','warn')+button('review','После консультации'):''}
- <article class="card"><h2>Тренировки</h2>${data.logs.length?data.logs.slice().sort(newer).map(l=>`<p><b>${nice(l.date,true)} · ${api.byId[l.exercise].name}</b><br>Усилие ${l.effort}/10 · боль ${l.pain}/10${l.reviewed?' · повторный допуск':''}</p>`).join(''):'<p>После занятия откройте его в расписании и оцените усилие и боль. По ответам изменятся следующие тренировки.</p>'}${jump('workout','К расписанию')}</article>
+ <article class="card"><h2>Тренировки</h2>${data.logs.length?data.logs.slice().sort(newer).map(l=>`<p><b>${nice(l.date,true)} · ${logName(l.exercise)}</b><br>Усилие ${l.effort}/10 · боль ${l.pain}/10${l.reviewed?' · повторный допуск':''}</p>`).join(''):'<p>После занятия откройте его в расписании и оцените усилие и боль. По ответам изменятся следующие тренировки.</p>'}${jump('workout','К расписанию')}</article>
  <article class="card"><h2>Вес, кг</h2>${data.mass.slice().sort(newer).map(l=>`<div class="logline"><span>${nice(l.date,true)}</span><b>${num(l.kg)} кг</b>${button('delMass','Убрать',l.date,'link')}</div>`).join('')}
  ${button('mass','Записать вес')}${trend()}</article>
  <article class="card"><h2>Как вы обычно питаетесь</h2>${avg?`<p>Среднее за ${data.diary.length} дн.</p>${macros(avg)}${plan.targets?'<p>Цель на день '+num(plan.targets.k)+' ккал и '+num(plan.targets.p)+' г белка. Сравните с привычными порциями.</p>':''}`:'<p>Запишите фактические итоги нескольких обычных дней. Одна запись на день. По ним посчитаем среднее.</p>'}
@@ -303,12 +419,96 @@ function intake(date){
  modal('Обычный день',`<form id="intake">${dateField(v.date||today())+input('desc','Что я ел(а)','text',v.desc||'','')}<div class="fields">${[['p','Белки, г'],['f','Жиры, г'],['c','Углеводы, г'],['k','Калории, ккал']].map(([k,t])=>input(k,t,'number',v[k]??'','min="0" max="'+(k==='k'?20000:1000)+'" step="0.1" inputmode="decimal" '+(k==='k'?'':'required'))).join('')}</div><p>Если не знаете калорийность, оставьте поле пустым. Рассчитаем по 4, 9 и 4 ккал на грамм. Запись за эту дату заменит предыдущую.</p>${submit('Сохранить день')}</form>`)
 }
 const storagePanel=()=>`<article class="card"><h2>${esc(label())}</h2>${button('people',icon('profile')+' Все профили и добавление клиента')}<p>${policy} Копия содержит сведения о здоровье в открытом виде. Храните её в защищённом месте.</p><div class="actions">${button('export','Копия профиля')+button('import','Добавить из копии')+button('erase','Удалить этот профиль','','danger')+(people.length>1?button('eraseAll','Удалить все профили','','danger'):'')}</div></article>`;
+let choosing=false;
+function manualForm(){
+ modal('Своё упражнение',`<form id="newExercise">
+ <p>Сохраним только в профиле «${esc(label())}». Новые упражнения сами в план не попадают.</p>
+ <label class="field">Название<input name="title" maxlength="80" required placeholder="Как называется упражнение"></label>
+ ${select('g','Основная группа мышц',G,'')+select('place','Что потребуется',equip,p.equipment)+select('unit','Как считать',exerciseTypes,'reps')}
+ <label class="field">Как выполнять<textarea name="hint" rows="3" maxlength="400" required placeholder="Что делать и за чем следить"></textarea></label>
+ <details class="loadTags"><summary>Какая будет нагрузка?</summary><p>Отметьте всё, что подходит. Если не уверены, уточните у тренера.</p>${Object.entries(tagNames).map(([k,t])=>`<label class="tick"><input name="tags" type="checkbox" value="${k}">${t}</label>`).join('')}</details>
+ <label class="tick"><input type="checkbox" required>Я проверил(а) технику и отметил(а) все виды нагрузки</label>
+ <div id="formWarning" role="alert"></div><div class="pickerFooter">${button(choosing?'chooseMore':'catalog','Назад')+submit('Сохранить')}</div></form>`)
+}
+function library(add){
+ choosing=!!add;
+ if(plan.stop.length||stopped())return modal('План на паузе',safety());
+ const w=add?session():null;
+ if(add&&(w.stopped||w.rest||w.mode==='move'))return;
+ const limits=api.restrictions(p);
+ const skip=data.logs.filter(l=>l.pain).map(l=>l.exercise);
+ const mine=data.custom.filter(x=>!x.hidden).map(manual);
+ const group={...G};if(!add)group.cardio='Кардио';
+ const all=[...mine,...db.exercises].filter(x=>add?!manualRule(x,w):x.custom||!api.reason(p,x,limits,skip));
+ const desc=add?dayNames[day]+', '+nice(w.date)+'. В запасе '+(p.duration-w.time)+' мин.':'Здесь можно создать своё упражнение и найти доступные варианты.';
+ modal(add?'Добавить в тренировку':'Доступные движения',`<p>${desc}</p>
+ ${button('makeExercise','+ Создать своё упражнение')}
+ ${add&&w.restricted?note('С учётом ограничений в тренировку можно добавить только движения из нашей базы. Своё упражнение хранится отдельно.'):''}
+ <div class="pickTop"><input id="exerciseFilter" aria-label="Поиск упражнения" type="search" placeholder="Например, тяга или спина"><select id="groupFilter" aria-label="Группа мышц">${optionsHTML({all:'Все мышцы',mine:'Мои упражнения',...group},'all')}</select><small id="foundCount"></small></div>
+ <div class="libList">${all.map(x=>`<button type="button" class="libItem" data-act="tuneAdd" data-value="${x.id}" data-groups="${x.groups.join(' ')}">
+ ${data.pictures&&photos[x.pictures?.[0]]?'<img loading="lazy" src="'+photos[x.pictures[0]]+'" alt="">':icon('workout')}
+ <span><b>${x.name}</b><small>${x.custom?'Моё · ':''}${x.groups.map(k=>G[k]||'Кардио').join(', ')}</small></span>${icon('arrow')}</button>`).join('')}</div>`);
+ filterLibrary()
+}
+function filterLibrary(){
+ const search=$('#exerciseFilter');if(!search)return;
+ const q=fold(search.value),group=$('#groupFilter').value;let n=0;
+ for(const b of dialog.querySelectorAll('.libItem')){
+  b.hidden=!fold(b.textContent).includes(q)||(group==='mine'?!b.dataset.value.startsWith('mine'):group!=='all'&&!b.dataset.groups.split(' ').includes(group));
+  if(!b.hidden)n++
+ }
+ $('#foundCount').textContent=n?'Найдено упражнений — '+n:'Нет совпадений. Проверьте запрос и фильтры.'
+}
+function tune(id,fromNew=false){
+ const x=itemById(id);if(!x)return;
+ const w=session();
+ const why=manualRule(x,w),hold=x.tags.includes('static')||x.id==='anti',each=x.tags.includes('each');
+ const visited=!!hasLog(day);
+ const has=!!data.added[w.code]?.some(a=>a.id===id);
+ const can=choosing&&!why&&!visited&&!has;
+ const cap=w.sore||week===5?1:w.restricted||p.level==='new'||p.active==='no'?2:4;
+ const amount=hold?(w.restricted?20:60):(w.restricted?12:20);
+ const warning=why|| (visited?'Занятие уже отмечено в дневнике.':'');
+ modal(x.name,`${fromNew?note('Сохранено в разделе «Мои упражнения».'):''}
+ ${data.pictures&&!x.custom?exercisePicture(x):''}<p>${x.tech}</p><small>${x.groups.map(k=>G[k]||'Кардио').join(', ')} · ${equip[x.equipment]}</small>
+ ${can?`<form id="addExercise"><input type="hidden" name="exercise" value="${id}">
+ <h3>${dayNames[day]}, ${nice(w.date)}</h3><div class="fields">
+ ${input('sets','Подходы','number',1,'required min="1" max="'+cap+'" inputmode="numeric"')+input('amount',(hold?'Секунды':x.id==='breath'?'Дыхательные циклы':'Повторения')+(each?' на сторону':''),'number',hold?10:x.id==='breath'?5:8,'required min="1" max="'+amount+'" inputmode="numeric"')}</div>
+ ${select('rest','Отдых между подходами',w.restricted?{90:'90 секунд',120:'2 минуты',150:'2,5 минуты',180:'3 минуты'}:{60:'1 минута',90:'90 секунд',120:'2 минуты',150:'2,5 минуты',180:'3 минуты'},90)}
+ <small>Усилие до ${w.effort}/10. В запасе ${p.duration-w.time} мин. Если времени мало, сократим кардио, оставив хотя бы 5 минут.</small>
+ <div id="formWarning" role="alert"></div><div class="pickerFooter">${button('chooseMore','Назад')+submit('Добавить')}</div></form>`:
+ ((choosing||x.custom)&&warning?note(warning,'warn'):'')+(!choosing?'<p>Чтобы добавить упражнение, откройте «Занятия», выберите день и нажмите «Добавить упражнение».</p>':'')+button(choosing?'chooseMore':'catalog','Вернуться к списку')}
+ ${x.custom&&!can?button('removeMine','Удалить своё упражнение',x.id,'danger'):''}`)
+}
+function extraSubmit(form){
+ const fd=new FormData(form),value=k=>String(fd.get(k)||'').trim();
+ const warn=t=>{el('#formWarning',note(esc(t),'warn'));$('#formWarning').scrollIntoView({block:'center'})};
+ if(!p||plan.stop.length||stopped())return;
+ if(form.id==='newExercise'){
+  const title=value('title'),hint=value('hint');
+  if(!title||!hint)return warn('Укажите название и опишите технику.');
+  if(data.custom.some(x=>!x.hidden&&fold(x.title)===fold(title))||db.exercises.some(x=>fold(x.name)===fold(title)))return warn('Такое название уже есть. Выберите его в списке или уточните вариант.');
+  const id='mine'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  const x={id,title,hint,g:value('g'),unit:value('unit'),place:value('place'),tags:fd.getAll('tags')};
+  if(!extraValid({...data,custom:[...data.custom,x]}))return warn('Проверьте поля упражнения.');
+  data.custom.push(x);save();return tune(id,true)
+ }
+ const w=session(),id=value('exercise'),a={id,amount:+value('amount'),sets:+value('sets'),rest:+value('rest')};
+ if(hasLog(day)||w.stopped||w.rest)return warn('Выберите другой тренировочный день.');
+ const entries=[...(data.added[w.code]||[]),a];
+ if(entries.length>6)return warn('На этот день уже добавлено шесть упражнений. Уберите одно из них.');
+ if(!extraValid({...data,added:{...data.added,[w.code]:entries}}))return warn('Проверьте количество подходов и повторений.');
+ const why=addRow(w,a);if(why)return warn(why);
+ data.added[w.code]=entries;save();dialog.close();render(false);
+ const node=$('#extra-'+id);if(node){node.open=true;node.scrollIntoView({block:'center'})}
+}
+
 function profile(){
  return `${heading('Личные настройки','Профиль')}
  <article class="card"><h2>${goal[p.goal]}</h2><p>${p.age} лет · ${num(p.height)} см · ${num(p.weight)} кг → ${num(p.target)} кг</p>
  <p>${esc(p.job)} · Сон ${p.sleep} – ${p.wake}<br>${esc(p.usual)}</p><p>${equip[p.equipment]} · до ${p.duration} мин<br>${api.schedules[p.sessions].map(i=>days[i]).join(', ')} · с ${nice(p.start,true)}</p><p>${diet[p.diet]} · ${p.from} – ${p.to}</p>${primary('edit','Изменить анкету')}
  <p>Новые ответы пересчитают расписание и рационы. Выбранные замены и поправка калорий сбросятся. Дневник сохранится.</p></article>
- <article class="card"><h2>Упражнения и продукты</h2><p>${db.exercises.length} движений и ${db.meals.length} рецептов в базе. При подборе учитываются ваши ограничения.</p><div class="actions">${button('pictures',data.pictures?'Скрыть картинки':'Показать картинки')+button('catalog','Доступные упражнения')+button('source','Продукты на 100 г')+button('about','Методика')+button('install','Установка')}</div></article>${storagePanel()}`
+ <article class="card"><h2>Упражнения и продукты</h2><p>${db.exercises.length} движений и ${db.meals.length} рецептов в базе. При подборе учитываются ваши ограничения.</p><div class="actions">${button('pictures',data.pictures?'Скрыть картинки':'Показать картинки')+button('catalog','Все доступные упражнения')+button('newOwn','+ Своё упражнение')+button('source','Продукты на 100 г')+button('about','Методика')+button('install','Установка')}</div></article>${storagePanel()}`
 }
 dialog.addEventListener('close',()=>{if(!dialog.open)dialog.replaceChildren()});
 function modal(title,html){
@@ -319,17 +519,27 @@ function render(up=true){
  if(!temporary)$('#toast').textContent='';
  const blocked=plan?.stop.length;
  el('#who',damaged||draft?'':p?button('people','<span class="avatar">'+esc(label().slice(0,1).toUpperCase())+'</span><span class="personname">'+esc(label())+'</span><small>Сменить</small>'+icon('swap'),'','selector'):'');
- nav.hidden=!!draft||!p||!!blocked;
- nav.innerHTML=nav.hidden?'':Object.entries({home:'Главная',workout:'Занятия',food:'Питание',diary:'Дневник',profile:'Профиль'}).map(([k,t])=>button('tab',icon(k)+t,k,tab===k?'active':'')).join('');
- main.innerHTML=(temporary?note('Хранилище недоступно. Записи могут исчезнуть. Сделайте копию перед выходом.','warn'):'')+(damaged?note('Не удалось прочитать сохранённую анкету. Сначала сохраните исходный файл или очистите записи.','warn')+button('raw','Скачать исходный файл')+button('import','Загрузить копию')+button('erase','Очистить','','danger'):draft?questionnaire():!p?welcome():blocked?guard():({home,workout:work,food,diary,profile})[tab]());
+ nav.hidden=!!draft||!p||!!damaged;
+ nav.innerHTML=nav.hidden?'':Object.entries(blocked?{home:'Главная',diary:'Дневник',profile:'Профиль'}:{home:'Главная',workout:'Занятия',food:'Питание',diary:'Дневник',profile:'Профиль'}).map(([k,t])=>button('tab',icon(k)+t,k,tab===k?'active':'')).join('');
+ main.innerHTML=(temporary?note('Хранилище недоступно. Записи могут исчезнуть. Сделайте копию перед выходом.','warn'):'')+(damaged?note('Не удалось прочитать сохранённую анкету. Сначала сохраните исходный файл или очистите записи.','warn')+button('raw','Скачать исходный файл')+button('import','Загрузить копию')+button('erase','Очистить','','danger'):draft?questionnaire():!p?welcome():blocked?limited():({home,workout:work,food,diary,profile})[tab]());
+ if(draft&&step===1)updateConditions();
  if(up){window.scrollTo(0,0);main.focus({preventScroll:true})}
 }
 let ready=false;
-const offlineLabel=()=>$('#offline').textContent=ready?'✓ Доступно офлайн':globalThis.BUNDLED?'Локальная копия':'Установка';
+const offlineLabel=()=>{$('#offline').textContent=globalThis.BUNDLED?'О приложении':'Установка';$('#network').textContent=ready?'✓ Офлайн готов':globalThis.BUNDLED?'Локально':''};
 function archive(raw){
  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([raw],{type:'application/json'}));a.href=url;a.download='Мой план '+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)
 }
+document.addEventListener('invalid',e=>{
+ const field=e.target;
+ if(field.closest('#survey')){
+  message(field.type==='checkbox'?'Проверьте ответ в выделенной строке и подтвердите его, если он верный.':'Проверьте выделенное поле анкеты.');
+  field.scrollIntoView({block:'center'})
+ }
+},true);
 document.addEventListener('change',e=>{
+ if(e.target.id==='groupFilter')return filterLibrary();
+ if(e.target.name==='op'&&draft){for(const k of ['cleared','rulesChecked','healthChecked'])$('#survey [name="'+k+'"]').checked=false;updateConditions()}
  if(e.target.name==='goal'&&draft){draft.goal=e.target.value;draft.percent=({gain:7,keep:0,loss:15})[draft.goal];el('#percent',percentSelect())}
 });
 $('#import').onchange=async e=>{
@@ -349,8 +559,9 @@ document.addEventListener('click',e=>{
  if(muscle&&draft&&step===2){let k=muscle.dataset.muscle;prioritize(k,((draft.priorities[k]||0)+1)%3);return}
  const a=e.target.closest('[data-act]');if(!a)return;
  const {act,value:v}=a.dataset,n=Number(v);
+ if(plan?.stop?.length&&!draft&&['catalog','chooseMore','makeExercise','addFromBook','cardioChoice','log','swap','swapTo','zoom','tuneAdd','adjust','intake','mass','source','shop'].includes(act))return;
  switch(act){
- case 'install':return modal('Установка на телефон',`${globalThis.BUNDLED?note('Это копия для просмотра. Для установки откройте HTTPS-ссылку на приложение.'):note(ready?'Справочники и приложение сохранены для работы без сети.':'Откройте страницу по HTTPS при включённом интернете и дождитесь отметки «Доступно офлайн».')}<h3>iPhone</h3><p>Откройте сайт в Safari. Нажмите «Поделиться», затем «На экран Домой». Если есть пункт «Открывать как веб-приложение», включите его. Нажмите «Добавить».</p><h3>Android</h3><p>В Chrome откройте меню ⋮, выберите «Добавить на главный экран» и «Установить». Запустите с иконки при включённом интернете, затем попробуйте без сети.</p><p>Сначала установите, затем заполните анкету. Браузер и установленная копия могут хранить записи отдельно.</p>`);
+ case 'install':return modal('Установка на телефон',`<small>Мой план · Версия 1.1</small><p>Вы уже в приложении. Закройте это окно, чтобы вернуться. Пометка «Офлайн готов» означает, что данные для запуска сохранены.</p>${button('close','Вернуться в приложение')}${globalThis.BUNDLED?note('Это копия для просмотра. Для установки откройте HTTPS-ссылку на приложение.'):note(ready?'Справочники и приложение сохранены для работы без сети.':'Откройте страницу по HTTPS при включённом интернете и дождитесь отметки «Офлайн готов».')}<h3>iPhone</h3><p>Откройте сайт в Safari. Нажмите «Поделиться», затем «На экран Домой». Если есть пункт «Открывать как веб-приложение», включите его. Нажмите «Добавить».</p><h3>Android</h3><p>В Chrome откройте меню ⋮, выберите «Добавить на главный экран» и «Установить». Запустите с иконки при включённом интернете, затем попробуйте без сети.</p><p>Сначала установите, затем заполните анкету. Браузер и установленная копия могут хранить записи отдельно.</p>`);
  case 'about':return modal('Как работает план',`<p>Приложение для взрослых. Анкета использует общие принципы предварительной оценки ACSM и PAR-Q+. Это не официальный опросник и не медицинский допуск.</p><p>Порядок упражнений зависит от приоритетов. Время и ограничения могут сократить объём. Сначала освойте технику. При изменении самочувствия прекратите занятие и обновите анкету до следующей тренировки.</p><p>ВОЗ рекомендует взрослым ориентироваться на 150–300 минут умеренной активности в неделю и силовую нагрузку минимум дважды. При отсутствии противопоказаний добавляйте привычную ходьбу постепенно. Это ориентир, а не требование выполнить всё сразу.</p><p>Расход и порции приблизительны. В меню не оцениваются все витамины и минералы. Справочник продуктов показывает способ взвешивания. Учитывайте состав на упаковке.</p><p>Иллюстрации показывают общий вид движения. Смотрите на подсказки к своему варианту. Выбирайте вес с тренером.</p><p><a target="_blank" rel="noreferrer" href="https://github.com/MarvinNazari/exercise-images">Изображения упражнений · CC0</a></p><p>Расчёты выполняются на устройстве. Ссылки ниже требуют интернета.</p><p><a target="_blank" rel="noreferrer" href="https://www.who.int/europe/news-room/fact-sheets/item/physical-activity">ВОЗ</a> · <a target="_blank" rel="noreferrer" href="https://acsm.org/wp-content/uploads/2026/03/Resistance-Training-Position-Stand-infographic.pdf">ACSM</a> · <a target="_blank" rel="noreferrer" href="https://pubmed.ncbi.nlm.nih.gov/2305711/">Миффлин и соавторы</a> · <a target="_blank" rel="noreferrer" href="https://fdc.nal.usda.gov/">USDA</a> · <a target="_blank" rel="noreferrer" href="https://github.com/yuhonas/free-exercise-db">Free Exercise DB</a></p>`);
  case 'home':if(draft)return;tab='home';if(p)resetDate();break;
  case 'tab':tab=v;if(v==='home')resetDate();break;
@@ -361,9 +572,24 @@ document.addEventListener('click',e=>{
   entry().name=unique(name,active);save();dialog.close();render();return
  }
  case 'newPerson':dialog.close();adding=true;nickname='';draft=blank();step=0;break;
- case 'edit':adding=false;nickname=entry()?.name||'';draft=p?JSON.parse(JSON.stringify(p)):blank();step=0;draft.healthChecked=draft.confirm=false;if(p)draft.rulesChecked=draft.cleared=draft.controlled=draft.exam=false;break;
+ case 'edit':adding=false;nickname=entry()?.name||'';draft=p?JSON.parse(JSON.stringify(p)):blank();step=0;draft.healthChecked=draft.confirm=false;break;
  case 'cancel':draft=null;adding=false;break;
  case 'prev':collect();step--;break;
+ case 'picker':return openPicker(v,a.querySelector('b').textContent);
+ case 'toggleItem':if(pickState.keys.has(v))pickState.keys.delete(v);else pickState.keys.add(v);markPicked();return;
+ case 'clearPicker':pickState.keys.clear();markPicked();return;
+ case 'applyPicker':{
+  const k=pickState.k,previous=draft[k].join(),keys=[...pickState.keys];
+  draft[k]=keys;dialog.close();$('#picked-'+k).textContent=pickNames(k,keys);
+  if(previous!==keys.join()&&step===1){
+   for(const id of ['healthChecked','rulesChecked',...(['diseases','pain','symptoms'].includes(k)?['cleared','exam','controlled']:[])]){
+    const t=$('#survey [name="'+id+'"]');if(t)t.checked=false
+   }
+   updateConditions()
+  }return
+ }
+ case 'healthEdit':adding=false;nickname=label();draft=JSON.parse(JSON.stringify(p));step=1;draft.healthChecked=draft.confirm=false;break;
+
  case 'priority':return prioritize(v.slice(0,-1),Number(v.slice(-1)));
  case 'close':return dialog.close();
  case 'day':day=foodDay=n;return render(false);
@@ -383,12 +609,36 @@ document.addEventListener('click',e=>{
  case 'dish':{const d=document.getElementById(v);d.open=true;d.scrollIntoView({block:'start'});return}
  case 'shop':return shopping();
  case 'source':return modal('Справочник на 100 г',`<p>Б — белки, Ж — жиры, У — углеводы. Ссылки откроют карточку USDA FoodData Central или таблицу для гречки.</p><table class="foodtable"><thead><tr><th>Ингредиент</th>${thead}</tr></thead><tbody>${Object.values(F).sort((a,b)=>a.name.localeCompare(b.name,'ru')).map(f=>`<tr><td><a href="${f.url||'https://fdc.nal.usda.gov/food-details/'+f.fdc+'/nutrients'}" target="_blank" rel="noreferrer">${f.name}</a><small>${f.unit} · ${f.fdc||'Скурихин'}</small></td>${cols(f)}</tr>`).join('')}</tbody></table>`);
- case 'catalog':{
-  const r=api.restrictions(p);
-  if(stopped())return modal("Занятия приостановлены",safety());const x=db.exercises.filter(x=>!api.reason(p,x,r,data.logs.filter(l=>l.pain).map(l=>l.exercise)));
-  return modal('Доступные движения','<p>Справочник техники. Количество подходов и последовательность смотрите в расписании.</p>'+Object.entries({...G,cardio:'Кардио'}).map(([k,t])=>x.some(y=>y.groups[0]===k)?section(t,x.filter(y=>y.groups[0]===k).map(y=>'<h3>'+y.name+'</h3>'+(data.pictures?exercisePicture(y):'')+'<p>'+y.tech+'</p>').join('')):'').join(''))
+ case 'catalog':return library(false);
+ case 'chooseMore':return library(true);
+ case 'makeExercise':return manualForm();
+ case 'newOwn':choosing=false;return manualForm();
+ case 'tuneAdd':return tune(v);
+ case 'dropExtra':{
+  const w=session();if(hasLog(day)||!w.code)return;
+  data.added[w.code]=(data.added[w.code]||[]).filter(a=>a.id!==v);
+  save();return render(false)
  }
- case 'zoom':{const x=api.byId[v];if(dialog.open){modal(x.name,exercisePicture(x,true)+button('catalog','Вернуться к списку'))}else modal(x.name,exercisePicture(x,true));return}
+ case 'removeMine':{
+  const x=data.custom.find(x=>x.id===v);
+  if(!x||!confirm('Убрать упражнение из моего списка и будущих тренировок? Записи в дневнике останутся.'))return;
+  for(const [code,arr] of Object.entries(data.added)){
+   const [b,q,d]=code.split('-').map(Number);
+   if(!data.logs.some(l=>l.plan===p.start&&l.block===b&&l.week===q&&l.day===d))data.added[code]=arr.filter(a=>a.id!==v)
+  }
+  if(data.logs.some(l=>l.exercise===v)||Object.values(data.added).some(arr=>arr.some(a=>a.id===v)))x.hidden=true;
+  else data.custom=data.custom.filter(a=>a.id!==v);
+  save();render(false);return library(false)
+ }
+ case 'pickCardio':{
+  const w=session();if(!w.cardio||hasLog(day))return;
+  return modal('Заменить кардио',w.cardioPool.filter(x=>x.id!==w.cardio.id).map(x=>button('cardioChoice',x.name,x.id,'pickrow')).join(''))
+ }
+ case 'cardioChoice':{
+  const w=session();if(!w.cardioPool?.some(x=>x.id===v)||hasLog(day))return;
+  data.picks[w.code+'-cardio']=v;dialog.close();save();return render(false)
+ }
+ case 'zoom':{const x=api.byId[v];if(dialog.open){modal(x.name,exercisePicture(x,true)+button('tuneAdd','К упражнению',x.id))}else modal(x.name,exercisePicture(x,true));return}
  case 'pictures':data.pictures=!data.pictures;save();return render(false);
  case 'intake':return intake(v);
  case 'mass':return modal('Записать вес',`<form id="mass">${dateField(today())+input('kg','Масса тела, кг','number','','required step="0.1" min="25" max="320" inputmode="decimal"')}<p>Сравнивайте измерения в одинаковых условиях. За день сохраняется последнее значение.</p>${submit('Сохранить')}</form>`);
@@ -421,10 +671,9 @@ document.addEventListener('submit',e=>{
  if(form.id==='survey'){
   collect();
   if(step===2&&(!api.dateOK(draft.start)||weekday(draft.start)!==0)){message('Для начала недели выберите понедельник.');form.elements.start.focus();return}
-  if(step===0&&draft.age<18){draft.healthChecked=true;draft.confirm=true;finish();return}
-  if(step===1&&api.screen({...draft,confirm:true},today()).stop.length){draft.confirm=true;finish();return}
   if(step<3){step++;render()}else finish();return
  }
+ if(form.id==='addExercise'||form.id==='newExercise')return extraSubmit(form);
  const fd=new FormData(form),value=k=>Number(fd.get(k)),date=fd.get('date');
  const put=(key,row)=>{data[key]=data[key].filter(l=>l.date!==row.date);data[key].push(row)};
  if(form.id==='log'){
@@ -437,7 +686,17 @@ document.addEventListener('submit',e=>{
  dialog.close();save();render()
 });
 render();
+if(!earlyPictures)imagesReady.then(pics=>{
+ photos=pics;
+ if(draft||dialog.open||damaged||!Object.keys(pics).length)return;
+ if(!p){render(false);return}
+ if(tab==='workout'&&data.pictures&&!plan.stop.length){
+  const opened=Array.from(main.querySelectorAll('details'),x=>x.open);
+  render(false);
+  main.querySelectorAll('details').forEach((x,i)=>x.open=!!opened[i])
+ }
+});
 if(!globalThis.BUNDLED&&'serviceWorker' in navigator){
- try{await navigator.serviceWorker.register('./sw.js');await navigator.serviceWorker.ready;ready=true;offlineLabel()}catch{ready=false;offlineLabel()}
+ try{await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});await navigator.serviceWorker.ready;ready=true;offlineLabel()}catch{ready=false;offlineLabel()}
 }else offlineLabel();
 })();

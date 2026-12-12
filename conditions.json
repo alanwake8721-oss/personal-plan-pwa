@@ -1,22 +1,664 @@
 {
- "symptoms":{"chest":"Боль или сдавление в груди","faint":"Обморок или потеря сознания","air":"Необъяснимая одышка, особенно в покое","rhythm":"Новое сердцебиение, отёки или головокружение","acute":"Острая травма, резкая боль или обострение","bulge":"Болезненное выпячивание живота или валик при нагрузке"},
- "diseases":{
-   "pregnant":{"name":"Беременность","stop":true},
-   "eating":{"name":"Расстройство пищевого поведения","stop":true},
-   "renal":{"name":"Болезнь почек","stop":true},
-   "insulin":{"name":"Диабет на инсулине","stop":true},
-   "heart":{"name":"Болезнь сердца или сосудов","clear":true,"avoid":["strain","jump","run","static"]},
-   "metabolic":{"name":"Диабет без инсулина или другое заболевание обмена веществ","clear":true,"avoid":["strain","jump","run"]},
-   "bp":{"name":"Артериальная гипертония","clear":true,"avoid":["strain","static","jump","run","axial","overhead"]},
-   "diast":{"name":"Диастаз прямых мышц живота","clear":true,"avoid":["strain","curl","pressure","twist","lever","arch","jump","static"]},
-   "shoulder":{"name":"Артроз или другое заболевание плеча","clear":true,"avoid":["shoulder","overhead","armsupport","reach"]},
-   "back":{"name":"Заболевания поясницы","clear":true,"avoid":["axial","hinge","twist","arch","lever","jump","run","strain","curl"]},
-   "knee":{"name":"Заболевание колена","clear":true,"avoid":["deep","impact","jump","run","kneel","knee","single"]},
-   "other":{"name":"Другое заболевание","clear":true,"avoid":["jump","run","strain"]}
+ "symptoms":{
+  "chest":"Боль или сдавление в груди",
+  "faint":"Обморок или потеря сознания",
+  "air":"Необъяснимая одышка, особенно в покое",
+  "rhythm":"Новое сердцебиение, отёки или головокружение",
+  "acute":"Острая травма, резкая боль или обострение",
+  "bulge":"Болезненное выпячивание живота или валик при нагрузке",
+  "stroke":"Внезапная слабость руки или ноги, перекос лица или нарушение речи",
+  "thrombus":"Новая боль и отёк одной ноги",
+  "fever":"Лихорадка или острая инфекция",
+  "neuro":"Боль в спине с новым онемением промежности или потерей контроля над мочеиспусканием"
  },
- "surgery":{"none":{"name":"Не было"},"knee":{"name":"Операция на колене","avoid":["deep","kneel","knee","impact","single","run","jump","legload","pedal"]},"abdomen":{"name":"Операция на животе или тазовом дне","avoid":["strain","pressure","curl","lever","arch","twist","static","jump","run","axial"]},"shoulder":{"name":"Операция на плече","avoid":["overhead","shoulder","armsupport","reach","grip"]},"spine":{"name":"Операция на позвоночнике","avoid":["strain","axial","pressure","curl","twist","arch","lever","hinge","jump","run"]},"other":{"name":"Другая операция","avoid":["jump","run","strain"]}},
- "pain":{"neck":{"name":"Шея","avoid":["overhead","axial","curl","arch","reach"]},"back":{"name":"Поясница","avoid":["arch","hinge","axial","lever","jump","run","twist","curl","strain"]},"shoulder":{"name":"Плечо","avoid":["shoulder","overhead","armsupport","reach"]},"knee":{"name":"Колено","avoid":["knee","kneel","impact","single","run","jump","deep","pedal","legload"]},"arm":{"name":"Локоть или кисть","avoid":["grip","armsupport","reach"]},"hip":{"name":"Таз или бедро","avoid":["hip","single","legload","impact","jump","run","deep","pedal","hinge","lever"]},"ankle":{"name":"Голеностоп или стопа","avoid":["single","legload","impact","run","jump","pedal"]},"other":{"name":"Другая или непонятная боль","stop":true}},
- "bans":{"run":"Бег","jump":"Прыжки","axial":"Нагрузка сверху вниз на позвоночник, например штанга на плечах","strain":"Сильно напрягаться с задержкой дыхания","overhead":"Поднимать руки над головой","deep":"Глубоко сгибать колено","pressure":"Сильно напрягать мышцы живота","twist":"Повороты корпуса под нагрузкой","legload":"Опора и нагрузка на ноги","shoulder":"Нагрузка на плечо"},
- "groups":{"abs":"Пресс","back":"Спина","chest":"Грудь","hips":"Ягодицы","legs":"Бёдра","delts":"Плечи","bi":"Бицепс","tri":"Трицепс","calf":"Икры"},
- "allergens":{"nuts":"Орехи","peanut":"Арахис","milk":"Молоко","egg":"Яйца","fish":"Рыба","soy":"Соя","gluten":"Глютен","seeds":"Семечки и семена","other":"Другой аллерген"}
+ "diseases":{
+  "pregnant":{
+   "name":"Беременность",
+   "stop":true
+  },
+  "eating":{
+   "name":"Расстройство пищевого поведения",
+   "stop":true
+  },
+  "renal":{
+   "name":"Болезнь почек",
+   "stop":true
+  },
+  "insulin":{
+   "name":"Диабет на инсулине",
+   "stop":true
+  },
+  "heart":{
+   "name":"Болезнь сердца или сосудов",
+   "clear":true,
+   "avoid":[
+    "strain",
+    "jump",
+    "run",
+    "static"
+   ]
+  },
+  "metabolic":{
+   "name":"Диабет без инсулина или другое заболевание обмена веществ",
+   "clear":true,
+   "avoid":[
+    "strain",
+    "jump",
+    "run"
+   ]
+  },
+  "bp":{
+   "name":"Артериальная гипертония",
+   "clear":true,
+   "avoid":[
+    "strain",
+    "static",
+    "jump",
+    "run",
+    "axial",
+    "overhead",
+    "advanced",
+    "pressure",
+    "impact"
+   ]
+  },
+  "diast":{
+   "name":"Диастаз прямых мышц живота",
+   "clear":true,
+   "avoid":[
+    "strain",
+    "curl",
+    "pressure",
+    "twist",
+    "lever",
+    "arch",
+    "jump",
+    "static"
+   ]
+  },
+  "shoulder":{
+   "name":"Артроз или другое заболевание плеча",
+   "clear":true,
+   "avoid":[
+    "shoulder",
+    "overhead",
+    "armsupport",
+    "reach"
+   ]
+  },
+  "back":{
+   "name":"Заболевания поясницы",
+   "clear":true,
+   "avoid":[
+    "axial",
+    "hinge",
+    "twist",
+    "arch",
+    "lever",
+    "jump",
+    "run",
+    "strain",
+    "curl"
+   ]
+  },
+  "knee":{
+   "name":"Заболевание колена",
+   "clear":true,
+   "avoid":[
+    "deep",
+    "impact",
+    "jump",
+    "run",
+    "kneel",
+    "knee",
+    "single"
+   ]
+  },
+  "asthma":{
+   "name":"Бронхиальная астма",
+   "clear":true,
+   "avoid":[
+    "advanced",
+    "impact",
+    "jump",
+    "run",
+    "strain"
+   ]
+  },
+  "lung":{
+   "name":"Хроническая болезнь лёгких, в том числе ХОБЛ",
+   "clear":true,
+   "avoid":[
+    "advanced",
+    "impact",
+    "jump",
+    "run",
+    "static",
+    "strain"
+   ]
+  },
+  "bone":{
+   "name":"Остеопороз без недавнего перелома",
+   "clear":true,
+   "avoid":[
+    "advanced",
+    "axial",
+    "curl",
+    "hinge",
+    "impact",
+    "jump",
+    "lever",
+    "twist"
+   ]
+  },
+  "fracture":{
+   "name":"Недавний перелом или перелом позвонка",
+   "stop":true
+  },
+  "pelvic":{
+   "name":"Опущение органов малого таза",
+   "clear":true,
+   "avoid":[
+    "advanced",
+    "axial",
+    "curl",
+    "impact",
+    "jump",
+    "lever",
+    "pressure",
+    "run",
+    "static",
+    "strain"
+   ]
+  },
+  "hernia":{
+   "name":"Паховая или пупочная грыжа",
+   "clear":true,
+   "avoid":[
+    "advanced",
+    "arch",
+    "axial",
+    "curl",
+    "impact",
+    "jump",
+    "lever",
+    "pressure",
+    "static",
+    "strain",
+    "twist"
+   ]
+  },
+  "hipjoint":{
+   "name":"Артроз или другое заболевание тазобедренного сустава",
+   "clear":true,
+   "avoid":[
+    "advanced",
+    "deep",
+    "floor",
+    "hinge",
+    "hip",
+    "impact",
+    "jump",
+    "knee",
+    "legload",
+    "lower",
+    "pedal",
+    "run",
+    "single"
+   ]
+  },
+  "anklejoint":{
+   "name":"Заболевания стопы или голеностопа",
+   "clear":true,
+   "avoid":[
+    "advanced",
+    "impact",
+    "jump",
+    "kneel",
+    "legload",
+    "lower",
+    "pedal",
+    "run",
+    "single"
+   ]
+  },
+  "neckdisc":{
+   "name":"Заболевания шейного отдела позвоночника",
+   "clear":true,
+   "avoid":[
+    "advanced",
+    "arch",
+    "axial",
+    "curl",
+    "neck",
+    "overhead",
+    "reach"
+   ]
+  },
+  "hand":{
+   "name":"Заболевания локтя, запястья или кисти",
+   "clear":true,
+   "avoid":[
+    "advanced",
+    "armsupport",
+    "floor",
+    "grip"
+   ]
+  },
+  "balance":{
+   "name":"Нарушение равновесия или частые падения",
+   "clear":true,
+   "avoid":[
+    "advanced",
+    "floor",
+    "impact",
+    "kneel",
+    "legload",
+    "pedal",
+    "single"
+   ]
+  },
+  "rhythm":{
+   "name":"Диагностированная аритмия",
+   "clear":true,
+   "avoid":[
+    "advanced",
+    "impact",
+    "jump",
+    "run",
+    "static",
+    "strain"
+   ]
+  },
+  "neurology":{
+   "name":"Эпилепсия с недавними приступами",
+   "stop":true
+  },
+  "thrombosis":{
+   "name":"Острый тромбоз или подозрение на него",
+   "stop":true
+  },
+  "rehab":{
+   "name":"Реабилитация после инсульта или инфаркта",
+   "stop":true
+  },
+  "postpartum":{
+   "name":"Восстановление после родов",
+   "stop":true
+  },
+  "retina":{
+   "name":"Заболевание сетчатки с ограничением нагрузки",
+   "clear":true,
+   "avoid":[
+    "advanced",
+    "axial",
+    "floor",
+    "hinge",
+    "impact",
+    "jump",
+    "pressure",
+    "static",
+    "strain"
+   ]
+  },
+  "other":{
+   "name":"Другое заболевание",
+   "clear":true,
+   "avoid":[
+    "jump",
+    "run",
+    "strain"
+   ]
+  }
+ },
+ "surgery":{
+  "none":{
+   "name":"Не было"
+  },
+  "knee":{
+   "name":"Операция на колене",
+   "avoid":[
+    "deep",
+    "kneel",
+    "knee",
+    "impact",
+    "single",
+    "run",
+    "jump",
+    "legload",
+    "pedal"
+   ]
+  },
+  "abdomen":{
+   "name":"Операция на животе или тазовом дне",
+   "avoid":[
+    "strain",
+    "pressure",
+    "curl",
+    "lever",
+    "arch",
+    "twist",
+    "static",
+    "jump",
+    "run",
+    "axial"
+   ]
+  },
+  "shoulder":{
+   "name":"Операция на плече",
+   "avoid":[
+    "overhead",
+    "shoulder",
+    "armsupport",
+    "reach",
+    "grip"
+   ]
+  },
+  "spine":{
+   "name":"Операция на позвоночнике",
+   "avoid":[
+    "strain",
+    "axial",
+    "pressure",
+    "curl",
+    "twist",
+    "arch",
+    "lever",
+    "hinge",
+    "jump",
+    "run"
+   ]
+  },
+  "hip":{
+   "name":"Операция на тазобедренном суставе",
+   "avoid":[
+    "lower",
+    "hip",
+    "single",
+    "knee",
+    "legload",
+    "floor",
+    "pedal",
+    "hinge",
+    "deep"
+   ]
+  },
+  "foot":{
+   "name":"Операция на стопе или голеностопе",
+   "avoid":[
+    "legload",
+    "lower",
+    "single",
+    "pedal",
+    "impact",
+    "run",
+    "jump",
+    "floor",
+    "kneel"
+   ]
+  },
+  "arm":{
+   "name":"Операция на локте, запястье или кисти",
+   "avoid":[
+    "grip",
+    "armsupport",
+    "shoulder",
+    "floor"
+   ]
+  },
+  "heart":{
+   "name":"Операция на сердце или крупных сосудах",
+   "stop":true
+  },
+  "eyes":{
+   "name":"Операция на глазах",
+   "avoid":[
+    "pressure",
+    "jump",
+    "run",
+    "impact",
+    "strain",
+    "axial",
+    "floor",
+    "static",
+    "hinge",
+    "advanced"
+   ]
+  },
+  "chest":{
+   "name":"Операция на грудной клетке",
+   "avoid":[
+    "shoulder",
+    "armsupport",
+    "grip",
+    "pressure",
+    "strain",
+    "overhead",
+    "twist",
+    "floor"
+   ]
+  },
+  "neck":{
+   "name":"Операция на шейном отделе",
+   "avoid":[
+    "neck",
+    "axial",
+    "strain",
+    "curl",
+    "overhead",
+    "shoulder",
+    "arch",
+    "reach",
+    "advanced"
+   ]
+  },
+  "other":{
+   "name":"Другая операция",
+   "avoid":[
+    "jump",
+    "run",
+    "strain"
+   ]
+  }
+ },
+ "pain":{
+  "neck":{
+   "name":"Шея",
+   "avoid":[
+    "overhead",
+    "axial",
+    "curl",
+    "arch",
+    "reach",
+    "neck"
+   ]
+  },
+  "back":{
+   "name":"Поясница",
+   "avoid":[
+    "arch",
+    "hinge",
+    "axial",
+    "lever",
+    "jump",
+    "run",
+    "twist",
+    "curl",
+    "strain"
+   ]
+  },
+  "shoulder":{
+   "name":"Плечо",
+   "avoid":[
+    "shoulder",
+    "overhead",
+    "armsupport",
+    "reach"
+   ]
+  },
+  "knee":{
+   "name":"Колено",
+   "avoid":[
+    "knee",
+    "kneel",
+    "impact",
+    "single",
+    "run",
+    "jump",
+    "deep",
+    "pedal",
+    "legload"
+   ]
+  },
+  "arm":{
+   "name":"Локоть или кисть",
+   "avoid":[
+    "grip",
+    "armsupport",
+    "reach"
+   ]
+  },
+  "hip":{
+   "name":"Таз или бедро",
+   "avoid":[
+    "hip",
+    "single",
+    "legload",
+    "impact",
+    "jump",
+    "run",
+    "deep",
+    "pedal",
+    "hinge",
+    "lever",
+    "lower",
+    "floor"
+   ]
+  },
+  "ankle":{
+   "name":"Голеностоп или стопа",
+   "avoid":[
+    "single",
+    "legload",
+    "impact",
+    "run",
+    "jump",
+    "pedal",
+    "lower",
+    "floor"
+   ]
+  },
+  "upperback":{
+   "name":"Между лопатками",
+   "avoid":[
+    "shoulder",
+    "grip",
+    "reach",
+    "overhead",
+    "strain",
+    "axial",
+    "arch",
+    "hinge",
+    "twist"
+   ]
+  },
+  "elbow":{
+   "name":"Локоть",
+   "avoid":[
+    "grip",
+    "armsupport",
+    "shoulder",
+    "floor"
+   ]
+  },
+  "wrist":{
+   "name":"Кисть или запястье",
+   "avoid":[
+    "grip",
+    "armsupport",
+    "floor"
+   ]
+  },
+  "foot":{
+   "name":"Пятка или стопа",
+   "avoid":[
+    "legload",
+    "lower",
+    "pedal",
+    "single",
+    "floor",
+    "impact",
+    "jump",
+    "run"
+   ]
+  },
+  "groin":{
+   "name":"Паховая область",
+   "avoid":[
+    "hip",
+    "lower",
+    "legload",
+    "pedal",
+    "strain",
+    "pressure",
+    "floor"
+   ]
+  },
+  "abdomen":{
+   "name":"Боль в животе неясного происхождения",
+   "stop":true
+  },
+  "other":{
+   "name":"Другая или непонятная боль",
+   "stop":true
+  }
+ },
+ "bans":{
+  "run":"Бег",
+  "jump":"Прыжки",
+  "axial":"Нагрузка сверху вниз на позвоночник, например штанга на плечах",
+  "strain":"Сильно напрягаться с задержкой дыхания",
+  "overhead":"Поднимать руки над головой",
+  "deep":"Глубоко сгибать колено",
+  "pressure":"Сильно напрягать мышцы живота",
+  "twist":"Повороты корпуса под нагрузкой",
+  "legload":"Опора и нагрузка на ноги",
+  "shoulder":"Нагрузка на плечо",
+  "hinge":"Наклоняться с весом или делать глубокие наклоны",
+  "curl":"Скручивать корпус вперёд",
+  "arch":"Прогибаться в пояснице",
+  "kneel":"Вставать на колени",
+  "single":"Переносить вес на одну ногу",
+  "armsupport":"Опираться на ладони или предплечья",
+  "grip":"Сильно сжимать рукояти или держать вес в руках",
+  "static":"Долго удерживать напряжённую позу",
+  "floor":"Выполнять упражнения на полу",
+  "pedal":"Крутить педали",
+  "lower":"Тренировать ноги с сопротивлением",
+  "impact":"Делать движения с ударами при приземлении",
+  "neck":"Нагружать шею",
+  "external":"Использовать отягощения или силовые тренажёры"
+ },
+ "groups":{
+  "abs":"Пресс",
+  "back":"Спина",
+  "chest":"Грудь",
+  "hips":"Ягодицы",
+  "legs":"Бёдра",
+  "delts":"Плечи",
+  "bi":"Бицепс",
+  "tri":"Трицепс",
+  "calf":"Икры"
+ },
+ "allergens":{
+  "nuts":"Орехи",
+  "peanut":"Арахис",
+  "milk":"Молоко",
+  "egg":"Яйца",
+  "fish":"Рыба",
+  "soy":"Соя",
+  "gluten":"Глютен",
+  "seeds":"Семечки и семена",
+  "other":"Другой аллерген"
+ }
 }
