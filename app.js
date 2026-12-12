@@ -10,7 +10,12 @@ const paths=['conditions','exercises','meals','foods'];
 let db;
 try{db=globalThis.BUNDLED||Object.fromEntries(await Promise.all(paths.map(async k=>{const r=await fetch('./'+k+'.json');if(!r.ok)throw Error();return [k,await r.json()]})))}
 catch{main.innerHTML='<h1>Не удалось открыть справочники</h1><p>Для первого запуска откройте ссылку приложения при подключённом интернете. Если вы открыли файл из архива, используйте отдельную копию для просмотра.</p>';return}
-const imagesReady=db.pictures?Promise.resolve(db.pictures):fetch('./pictures.json').then(r=>r.ok?r.json():{}).catch(()=>({}));
+let pictureCopy=null;
+const imagesReady=db.pictures?Promise.resolve(db.pictures):fetch('./pictures.json',{cache:'no-cache'}).then(async r=>{
+ if(!r.ok)return {};
+ if('serviceWorker' in navigator&&'caches' in globalThis)pictureCopy=r.clone();
+ return r.json()
+}).catch(()=>({}));
 const earlyPictures=await Promise.race([imagesReady,new Promise(done=>setTimeout(()=>done(null),350))]);
 photos=earlyPictures||{};
 const api=createPlanner(db),C=db.conditions,F=db.foods,G=C.groups,meals=Object.fromEntries(db.meals.map(m=>[m.id,m]));
@@ -525,8 +530,8 @@ function render(up=true){
  if(draft&&step===1)updateConditions();
  if(up){window.scrollTo(0,0);main.focus({preventScroll:true})}
 }
-let ready=false;
-const offlineLabel=()=>{$('#offline').textContent=globalThis.BUNDLED?'О приложении':'Установка';$('#network').textContent=ready?'✓ Офлайн готов':globalThis.BUNDLED?'Локально':''};
+let ready=false,artOffline=false;
+const offlineLabel=()=>{$('#offline').textContent=globalThis.BUNDLED?'О приложении':'Установка';$('#network').textContent=ready?(artOffline?'✓ Офлайн готов':'✓ План офлайн'):globalThis.BUNDLED?'Локально':''};
 function archive(raw){
  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([raw],{type:'application/json'}));a.href=url;a.download='Мой план '+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)
 }
@@ -561,7 +566,7 @@ document.addEventListener('click',e=>{
  const {act,value:v}=a.dataset,n=Number(v);
  if(plan?.stop?.length&&!draft&&['catalog','chooseMore','makeExercise','addFromBook','cardioChoice','log','swap','swapTo','zoom','tuneAdd','adjust','intake','mass','source','shop'].includes(act))return;
  switch(act){
- case 'install':return modal('Установка на телефон',`<small>Мой план · Версия 1.1</small><p>Вы уже в приложении. Закройте это окно, чтобы вернуться. Пометка «Офлайн готов» означает, что данные для запуска сохранены.</p>${button('close','Вернуться в приложение')}${globalThis.BUNDLED?note('Это копия для просмотра. Для установки откройте HTTPS-ссылку на приложение.'):note(ready?'Справочники и приложение сохранены для работы без сети.':'Откройте страницу по HTTPS при включённом интернете и дождитесь отметки «Офлайн готов».')}<h3>iPhone</h3><p>Откройте сайт в Safari. Нажмите «Поделиться», затем «На экран Домой». Если есть пункт «Открывать как веб-приложение», включите его. Нажмите «Добавить».</p><h3>Android</h3><p>В Chrome откройте меню ⋮, выберите «Добавить на главный экран» и «Установить». Запустите с иконки при включённом интернете, затем попробуйте без сети.</p><p>Сначала установите, затем заполните анкету. Браузер и установленная копия могут хранить записи отдельно.</p>`);
+ case 'install':return modal('Установка на телефон',`<small>Мой план · Версия 1.1.1</small><p>Вы уже в приложении. Закройте это окно, чтобы вернуться. «План офлайн» означает, что можно открыть план и без интернета. Когда сохранятся картинки, появится «Офлайн готов».</p>${button('close','Вернуться в приложение')}${globalThis.BUNDLED?note('Это копия для просмотра. Для установки откройте HTTPS-ссылку на приложение.'):note(ready?(artOffline?'Приложение и картинки сохранены для работы без сети.':'План доступен без интернета. Чтобы сохранить картинки, оставьте страницу открытой с включённым интернетом. Если картинки не появились, обновите страницу.'):'Откройте страницу по HTTPS при включённом интернете и дождитесь отметки «Офлайн готов».')}<h3>iPhone</h3><p>Откройте сайт в Safari. Нажмите «Поделиться», затем «На экран Домой». Если есть пункт «Открывать как веб-приложение», включите его. Нажмите «Добавить».</p><h3>Android</h3><p>В Chrome откройте меню ⋮, выберите «Добавить на главный экран» и «Установить». Запустите с иконки при включённом интернете, затем попробуйте без сети.</p><p>Сначала установите, затем заполните анкету. Браузер и установленная копия могут хранить записи отдельно.</p>`);
  case 'about':return modal('Как работает план',`<p>Приложение для взрослых. Анкета использует общие принципы предварительной оценки ACSM и PAR-Q+. Это не официальный опросник и не медицинский допуск.</p><p>Порядок упражнений зависит от приоритетов. Время и ограничения могут сократить объём. Сначала освойте технику. При изменении самочувствия прекратите занятие и обновите анкету до следующей тренировки.</p><p>ВОЗ рекомендует взрослым ориентироваться на 150–300 минут умеренной активности в неделю и силовую нагрузку минимум дважды. При отсутствии противопоказаний добавляйте привычную ходьбу постепенно. Это ориентир, а не требование выполнить всё сразу.</p><p>Расход и порции приблизительны. В меню не оцениваются все витамины и минералы. Справочник продуктов показывает способ взвешивания. Учитывайте состав на упаковке.</p><p>Иллюстрации показывают общий вид движения. Смотрите на подсказки к своему варианту. Выбирайте вес с тренером.</p><p><a target="_blank" rel="noreferrer" href="https://github.com/MarvinNazari/exercise-images">Изображения упражнений · CC0</a></p><p>Расчёты выполняются на устройстве. Ссылки ниже требуют интернета.</p><p><a target="_blank" rel="noreferrer" href="https://www.who.int/europe/news-room/fact-sheets/item/physical-activity">ВОЗ</a> · <a target="_blank" rel="noreferrer" href="https://acsm.org/wp-content/uploads/2026/03/Resistance-Training-Position-Stand-infographic.pdf">ACSM</a> · <a target="_blank" rel="noreferrer" href="https://pubmed.ncbi.nlm.nih.gov/2305711/">Миффлин и соавторы</a> · <a target="_blank" rel="noreferrer" href="https://fdc.nal.usda.gov/">USDA</a> · <a target="_blank" rel="noreferrer" href="https://github.com/yuhonas/free-exercise-db">Free Exercise DB</a></p>`);
  case 'home':if(draft)return;tab='home';if(p)resetDate();break;
  case 'tab':tab=v;if(v==='home')resetDate();break;
@@ -697,6 +702,19 @@ if(!earlyPictures)imagesReady.then(pics=>{
  }
 });
 if(!globalThis.BUNDLED&&'serviceWorker' in navigator){
- try{await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});await navigator.serviceWorker.ready;ready=true;offlineLabel()}catch{ready=false;offlineLabel()}
+ try{
+  await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
+  const registration=await navigator.serviceWorker.ready;
+  ready=true;offlineLabel();
+  const pictures=await imagesReady;
+  if(pictureCopy&&pictures['129end']&&'caches' in globalThis){
+   const store='personal-plan-pwa:'+registration.scope+':1.1.1';
+   if(await caches.has(store)){
+    const c=await caches.open(store),url=new URL('./pictures.json',registration.scope).href;
+    if(!await c.match(url))await c.put(url,pictureCopy);
+    artOffline=true;offlineLabel()
+   }
+  }
+ }catch{offlineLabel()}finally{pictureCopy=null}
 }else offlineLabel();
 })();
