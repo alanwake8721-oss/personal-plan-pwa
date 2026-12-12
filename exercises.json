@@ -400,7 +400,8 @@
   "tags":[
    "external",
    "grip",
-   "shoulder"
+   "shoulder",
+   "seated"
   ],
   "avoid":[
    "pregnant",
@@ -433,7 +434,8 @@
   "tags":[
    "external",
    "grip",
-   "shoulder"
+   "shoulder",
+   "seated"
   ],
   "avoid":[
    "pregnant",
@@ -789,7 +791,8 @@
   "tags":[
    "external",
    "grip",
-   "shoulder"
+   "shoulder",
+   "seated"
   ],
   "avoid":[
    "pregnant",
@@ -6856,5 +6859,78 @@
    "postpartum",
    "retina"
   ]
+ },
+ {
+  "id":"seatedcore",
+  "name":"Удержание корпуса при подъёме руки сидя",
+  "groups":[
+   "abs"
+  ],
+  "equipment":"home",
+  "tags":[
+   "each",
+   "seated",
+   "reach",
+   "shoulder",
+   "pressure",
+   "control"
+  ],
+  "avoid":[
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "bp",
+   "diast",
+   "shoulder",
+   "fracture",
+   "pelvic",
+   "hernia",
+   "neckdisc",
+   "neurology",
+   "thrombosis",
+   "rehab",
+   "postpartum",
+   "retina"
+  ],
+  "tech":"Сядьте устойчиво и удобно. Слегка напрягите живот, не задерживая дыхание. По очереди медленно поднимайте одну руку перед собой не выше уровня плеча. Опускайте её, сохраняя корпус и таз неподвижными. Не отталкивайтесь ногами. Если сидеть или двигаться больно, остановитесь.",
+  "art":"seated-knee-extension",
+  "pictures":[
+   "304start"
+  ],
+  "caption":"Исходное положение. Движение рук описано ниже."
+ },
+ {
+  "id":"seatedreach",
+  "name":"Движение жима сидя без веса",
+  "groups":[
+   "chest"
+  ],
+  "equipment":"home",
+  "tags":[
+   "seated",
+   "reach",
+   "shoulder",
+   "control"
+  ],
+  "avoid":[
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "shoulder",
+   "fracture",
+   "neckdisc",
+   "neurology",
+   "thrombosis",
+   "rehab",
+   "postpartum"
+  ],
+  "tech":"Сядьте с опорой спины. Держите согнутые руки у груди, локти чуть ниже плеч. На выдохе плавно вытяните руки перед собой и верните их. Не давите ногами на пол. Работайте без веса, только в удобном диапазоне. Это отработка движения.",
+  "art":"seated-knee-extension",
+  "pictures":[
+   "304start"
+  ],
+  "caption":"Исходное положение. Движение рук описано ниже."
  }
 ]

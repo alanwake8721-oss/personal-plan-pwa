@@ -26,14 +26,14 @@ const num=n=>(Math.round(n*10)/10).toLocaleString('ru-RU'),dayNames=['Понед
 const goal={loss:'Похудеть и укрепить мышцы',keep:'Сохранить вес',gain:'Набрать вес'},levels={new:'Начинаю или возвращаюсь',mid:'Тренируюсь регулярно',advanced:'Опытный уровень'},equip={home:'Дома без инвентаря',db:'Дом и гантели',gym:'Тренажёрный зал'},sport={easy:'Лёгкая',moderate:'Умеренная',hard:'Высокая'},diet={all:'Обычное питание',veg:'Вегетарианство с яйцами и молочными продуктами',fast:'Постное без животных продуктов'},price={1:'Экономно',2:'Средний бюджет',3:'Любой бюджет'},priority=['Устраивает','Важно','Акцент'];
 const options={sex:{f:'Женский',m:'Мужской'},goal,active:{yes:'Да',no:'Нет'},level:levels,equipment:equip,intensity:sport,diet,budget:price,activity:{1.2:'1,2 · Почти всё время сижу',1.375:'1,375 · Лёгкая активность',1.55:'1,55 · Умеренно активный день',1.725:'1,725 · Много физической работы'},op:C.surgery};
 const lists={symptoms:C.symptoms,diseases:C.diseases,pain:C.pain,bans:C.bans,allergies:C.allergens,dislike:F};
-const boolKeys=['exam','cleared','rulesChecked','controlled','unmapped','healthChecked','confirm'];
+const boolKeys=['steady','exam','cleared','rulesChecked','controlled','unmapped','healthChecked','confirm'];
 const ranges={age:[1,105],height:[90,245],weight:[25,320],target:[25,320],maxWeight:[0,300],maxPulse:[0,230]};
 const numbers={sessions:[1,2,3,4,5,6],duration:[35,45,60,75,90],meals:[3,4,5,6],cooking:[10,15,25,35,45],budget:[1,2,3],activity:[1.2,1.375,1.55,1.725]};
-const blank=()=>({sex:'',age:'',height:'',weight:'',target:'',goal:'loss',percent:15,level:'new',active:'',activity:1.2,job:'',sleep:'23:00',wake:'07:00',usual:'',symptoms:[],diseases:[],pain:[],bans:[],op:'none',exam:false,cleared:false,rulesChecked:false,controlled:false,unmapped:false,maxWeight:0,maxPulse:0,opDate:'',healthChecked:false,confirm:false,priorities:{},sessions:3,duration:60,equipment:'gym',intensity:'moderate',start:monday(),from:'08:00',to:'20:00',meals:4,cooking:45,budget:3,diet:'all',allergies:[],dislike:[]});
+const blank=()=>({sex:'',age:'',height:'',weight:'',target:'',goal:'loss',percent:15,level:'new',active:'',activity:1.2,job:'',sleep:'23:00',wake:'07:00',usual:'',symptoms:[],diseases:[],pain:[],bans:[],op:'none',steady:false,exam:false,cleared:false,rulesChecked:false,controlled:false,unmapped:false,maxWeight:0,maxPulse:0,opDate:'',healthChecked:false,confirm:false,priorities:{},sessions:3,duration:60,equipment:'gym',intensity:'moderate',start:monday(),from:'08:00',to:'20:00',meals:4,cooking:45,budget:3,diet:'all',allergies:[],dislike:[]});
 function valid(p){
  if(!p||Object.keys(blank()).some(k=>!own(p,k)))return false;
  const every=(obj,fn)=>Object.entries(obj).every(([k,v])=>fn(p[k],v,k));
- return every(ranges,(v,[a,b])=>Number.isFinite(v)&&v>=a&&v<=b)&&Number.isInteger(p.age)&&
+ return every(ranges,(v,[a,b],k)=>k==='target'&&v===0||Number.isFinite(v)&&v>=a&&v<=b)&&Number.isInteger(p.age)&&
  every(numbers,(v,arr)=>arr.includes(v))&&every(options,(v,dict)=>own(dict,v)&&['number','string'].includes(typeof v))&&
  every(lists,(v,dict)=>Array.isArray(v)&&v.every(i=>typeof i==='string'&&own(dict,i)))&&
  boolKeys.every(k=>typeof p[k]==='boolean')&&p.confirm&&p.healthChecked&&
@@ -108,6 +108,7 @@ const empty=()=>({version:1,profile:null,custom:[],added:{},choice:{},picks:{},l
 let data=empty(),damaged=false,temporary=false;
 function parse(raw){
  const s=JSON.parse(raw),inRange=(n,a,b)=>typeof n==='number'&&n>=a&&n<=b,check=v=>{if(!v)throw Error('Формат данных не подходит')};
+ if(s.profile&&s.profile.steady===undefined)s.profile.steady=false;
  check(extraValid(s)&&s.version===1&&valid(s.profile)&&typeof s.pictures==='boolean'&&[-200,-100,0,100,200].includes(s.change));
  const real=d=>api.dateOK(d)&&d<=today();
  for(const arr of [s.diary,s.mass,s.logs])check(Array.isArray(arr)&&arr.length<=5000&&arr.every(x=>real(x.date))&&new Set(arr.map(x=>x.date)).size===arr.length);
@@ -173,7 +174,7 @@ const note=(s,cls='')=>`<div class="notice ${cls}">${s}</div>`;
 const heading=(cap,title)=>`<div class="kicker">${cap}</div><h1>${title}</h1>`;
 const optionsHTML=(obj,v)=>Object.entries(obj).map(([k,a])=>`<option value="${k}" ${String(v)===k?'selected':''}>${esc(a.name||a)}</option>`).join('');
 const input=(k,name,type='text',v=draft?.[k]??'',extra='required')=>`<label class="field">${name}<input name="${k}" type="${type}" value="${esc(v)}" ${extra} ${type==='text'?'maxlength="300"':''}></label>`;
-const numeric=(k,name,optional=false)=>input(k,name,'number',optional&&!draft[k]?'':draft[k],`min="${optional?1:ranges[k][0]}" max="${ranges[k][1]}" step="${k==='age'||k==='maxPulse'?1:0.1}" inputmode="decimal" ${optional?'':'required'}`);
+const numeric=(k,name,optional=false)=>input(k,name,'number',optional&&!draft[k]?'':draft[k],`min="${optional&&k!=='target'?1:ranges[k][0]}" max="${ranges[k][1]}" step="${k==='age'||k==='maxPulse'?1:0.1}" inputmode="decimal" ${optional?'':'required'}`);
 const select=(k,name,obj=options[k],v=draft[k])=>`<label class="field">${name}<select required name="${k}">${v===''?'<option value="">Выберите</option>':''}${optionsHTML(obj,v)}</select></label>`;
 const seq=(k,name,end='')=>select(k,name,Object.fromEntries(numbers[k].map(n=>[n,n+end])));
 const tick=(k,name,required='')=>`<label class="tick"><input type="checkbox" name="${k}" ${draft[k]?'checked':''} ${required}>${esc(name)}</label>`;
@@ -196,7 +197,7 @@ function markPicked(){
 function healthText(s){
  const issues=api.screen({...s,healthChecked:true,confirm:true},today()).stop;
  if(!issues.length)return '';
- return `<div class="notice warn"><strong>Пока план составить нельзя</strong>${list(issues)}<p>Анкету можно заполнить до конца. Если отметили что-то случайно, поправьте ответ. Не снимайте ограничения ради плана.</p></div>`
+ return `<div class="notice warn"><strong>Можно продолжить</strong>${list(issues)}<p>Расписание и дневник откроются. Упражнения появятся, когда нагрузку можно будет подобрать.</p></div>`
 }
 function updateConditions(){
  if(!draft||step!==1||!$('#survey'))return;
@@ -204,9 +205,14 @@ function updateConditions(){
  const next={...draft,op:f.get('op'),opDate:f.get('opDate')||'',maxWeight:+f.get('maxWeight'),maxPulse:+f.get('maxPulse')};
  for(const k of boolKeys)next[k]=f.has(k);
  const needs=next.diseases.some(k=>C.diseases[k].clear&&k!=='diast')||next.pain.length||next.op!=='none';
- for(const [key,visible] of Object.entries({opDate:next.op!=='none',cleared:needs,exam:next.diseases.includes('diast'),controlled:next.diseases.includes('bp'),rulesChecked:needs||next.diseases.includes('diast')||next.bans.length||!!next.maxPulse||!!next.maxWeight})){
+ const joint=api.simpleJoints(next),prior=draft.cleared&&draft.rulesChecked;
+ const visible={opDate:next.op!=='none',steady:joint&&!prior,cleared:needs&&(!joint||prior),exam:next.diseases.includes('diast'),controlled:next.diseases.includes('bp'),rulesChecked:(needs||next.diseases.includes('diast'))&&(!joint||prior)};
+ for(const [key,show] of Object.entries(visible)){
   const input=$('#survey [name="'+key+'"]');
-  if(input)input.closest('label').hidden=!visible
+  if(!input)continue;
+  const label=input.closest('label');label.hidden=!show;
+  if(!show&&input.type==='checkbox'){input.checked=false;next[key]=false}
+  if(key==='steady'&&show)label.lastChild.textContent=api.hipCase(next)?'Состояние привычное, обострения нет. Могу сидеть и двигать руками без боли. Врач не запрещал занятия, все ограничения указаны.':'Состояние привычное, обострения нет. Могу выполнять движения без боли. Врач не запрещал занятия, все ограничения указаны.'
  }
  el('#reviewHealth',healthText(next))
 }
@@ -236,20 +242,44 @@ const mapHTML=()=>`<div class="muscle-map">${bodyMap(draft.priorities)}<div><div
  ${Object.entries(G).map(([k,v])=>`<div class="muscle-line"><b>${v}</b> <div>${priority.map((q,i)=>`<button aria-label="${v}, ${q}" aria-pressed="${(draft.priorities[k]||0)===i}" type="button" data-act="priority" data-value="${k}${i}" class="lv${i}"></button>`).join('')}</div></div>`).join('')}</div></div>`;
 function questionnaire(){
  const contents=[
- ()=>`<article class="card">${input('nickname','Имя или псевдоним','text',nickname,'placeholder="Например, Саша"')}<small>Тренер может завести отдельный профиль для каждого человека. Сохраняйте чужие данные только с согласия владельца.</small><div class="fields">${select('sex','Пол')+numeric('age','Возраст, лет')+numeric('height','Рост, см')+numeric('weight','Вес, кг')+numeric('target','Желаемый вес, кг')}</div>${select('goal','Цель')}<div id="percent">${percentSelect()}</div><small>Если хотите похудеть, начните с небольшого снижения на 10–15%. Если хотите набрать вес, можно начать с прибавки в 5%.</small><p>Вес меняется в целом. Выбранные мышцы можно укреплять, но нельзя выбирать, откуда уйдёт жир.</p></article>
- <article class="card"><h2>Обычный день</h2>${select('active','За последние 3 месяца вы занимались хотя бы 3 раза в неделю по 30 минут с заметной нагрузкой?')+select('level','Уровень подготовки')+select('activity','Как много вы двигаетесь за день?')+input('job','График и характер работы','text',draft.job,'placeholder="Например, за компьютером с 9 до 18"')}<div class="fields">${input('sleep','Засыпаю','time')+input('wake','Просыпаюсь','time')}</div>${input('usual','Как обычно питаетесь','text',draft.usual,'placeholder="Например, три раза в день, обедаю на работе"')}<small>Текст сохраняется для дневника. Для расчёта выберите ограничения на следующих шагах.</small></article>`,
- ()=>`${note('При боли в груди, потере сознания или выраженной одышке сейчас нужна экстренная помощь. Прекратите нагрузку.','warn')}
- <div class="card"><h2>Что важно учесть</h2><p>Откройте нужную строку. Можно выбрать несколько ответов и нажать «Готово».</p>${checks('symptoms','Тревожные симптомы сейчас или недавно')+checks('diseases','Диагнозы и состояния')+checks('pain','Где возникает боль?')}<p>Если ничего из перечисленного нет, оставьте строки пустыми.</p></div>
- <article class="card"><h2>Операции и допуск врача</h2>${select('op','Операция')+input('opDate','Дата операции, если была','date',draft.opDate,'max="'+today()+'"')}${tick('cleared','Врач разрешил тренироваться с учётом перечисленных состояний')+tick('exam','При диастазе врач или физиотерапевт осмотрел меня и разрешил занятия')+tick('controlled','Врач подтвердил, что давление под контролем')}</article>
- <article class="card">${checks('bans','Что запретил врач?')}<p>Пределы укажите только по назначению врача. Если предела нет, оставьте поле пустым.</p><div class="fields">${numeric('maxWeight','Вес снарядов, кг',true)+numeric('maxPulse','Пульс, уд/мин',true)}</div>${tick('unmapped','Есть другие ограничения или несколько операций, которые нельзя указать здесь')+tick('rulesChecked','Я уточнил(а) и внёс(ла) все ограничения специалиста')+tick('healthChecked','Я проверил(а) все пункты о здоровье','required')}</article>`,
- ()=>`<article class="card"><div class="fields">${seq('sessions','Занятий в неделю')+seq('duration','Время на занятие',' мин')}</div>${select('equipment','Оборудование')+select('intensity','Желаемая нагрузка')+input('start','Начало цикла, понедельник','date')}<small>Время включает разминку и спокойное завершение занятия. Если у вас только одно занятие в неделю, каждую группу мышц получится нагрузить один раз.</small></article><article class="card"><h2>Какие мышцы хотите укрепить?</h2><p>Красным отметьте, над чем хотите работать больше всего. Жёлтым — что тоже важно. Зелёным оставьте то, что устраивает. Нажмите на рисунок или цвет рядом с названием.</p><div id="map">${mapHTML()}</div></article>`,
- ()=>`<article class="card">${seq('meals','Приёмов пищи в день')}<div class="fields">${input('from','Первый приём','time')+input('to','Последний приём','time')}</div>${select('diet','Тип питания')+seq('cooking','Время на одно блюдо',' мин')+select('budget','Бюджет на продукты')}<p>Цены в магазинах различаются, поэтому бюджет примерный. Время на готовку указано для уже сваренной фасоли, нута и других бобовых.</p></article>
- <article class="card">${checks('allergies','Пищевые аллергии и исключения')}<p>При тяжёлой аллергии обсудите выбор со специалистом. Проверьте состав и следы аллергенов на упаковках.</p></article>
- <article class="card">${checks('dislike','Какие продукты убрать из меню?')}</article>
- <article class="card"><p>${policy}</p>${tick('confirm','Ответы верны. Понимаю, что приложение не заменяет врача.','required')}</article>`
+ ()=>`<article class="card quick">
+ ${input('nickname','Имя или псевдоним','text',nickname,'placeholder="Можно оставить пустым"')}
+ <div class="fields">${select('sex','Пол')+numeric('age','Возраст, лет')+numeric('height','Рост, см')+numeric('weight','Вес, кг')}</div>
+ ${select('goal','Цель')+numeric('target','Желаемый вес, кг · по желанию',true)}
+ ${select('active','Последние 3 месяца занимались хотя бы 3 раза в неделю по 30 минут?')}
+ <div class="fields">${select('level','Опыт')+select('activity','Движение за день')}</div>
+ <small>Для анкеты клиента нужно его согласие.</small></article>
+ <details class="card optional"><summary>Режим дня и привычки</summary>
+ ${input('job','Работа и график','text',draft.job,'placeholder="Например, за компьютером"')}
+ <div class="fields">${input('sleep','Засыпаю','time')+input('wake','Просыпаюсь','time')}</div>
+ ${input('usual','Привычное питание','text',draft.usual,'placeholder="Например, обедаю на работе"')}</details>`,
+ ()=>`<article class="card quick"><small>Нажмите на строку и выберите всё, что подходит. Если отмечать нечего, оставьте список пустым.</small>
+ ${checks('symptoms','Тревожные симптомы')+checks('diseases','Диагнозы и состояния')+checks('pain','Где болит?')+select('op','Операции')+input('opDate','Дата операции','date',draft.opDate,'max="'+today()+'"')+checks('bans','Что запретил врач?')}
+ <details class="optional" ${draft.maxWeight||draft.maxPulse?'open':''}><summary>Пределы веса и пульса</summary>
+ <small>Только если врач их указал.</small><div class="fields">${numeric('maxWeight','Отягощение, кг',true)+numeric('maxPulse','Пульс, уд/мин',true)}</div></details>
+ ${tick('unmapped','Есть другие ограничения или несколько операций')}
+ <div id="care">${tick('steady','Обострения нет. Могу двигаться в удобном положении без боли. Врач не запрещал занятия, все ограничения указаны.')+tick('cleared','Врач разрешил тренировки с учётом моих заболеваний')+tick('exam','При диастазе специалист осмотрел меня и разрешил тренировки')+tick('controlled','Врач подтвердил, что давление под контролем')+tick('rulesChecked','Я уточнил(а) и указал(а) все ограничения специалиста')}</div></article>
+ <div id="reviewHealth" aria-live="polite"></div>
+ <p class="urgent">При боли в груди, обмороке или выраженной одышке сейчас вызовите экстренную помощь.</p>
+ ${tick('healthChecked','Ответы о здоровье проверены','required')}`,
+ ()=>`<article class="card quick">${select('equipment','Где занимаетесь?')}
+ <div class="fields">${seq('sessions','Раз в неделю')+seq('duration','На занятие',' мин')}</div>
+ <details class="optional" ${draft.intensity!=='moderate'||draft.start!==monday()?'open':''}><summary>Нагрузка и дата начала</summary>${select('intensity','Желаемая нагрузка')+input('start','Начало цикла, понедельник','date')}</details>
+ </article>
+ <article class="card"><h2>Какие мышцы укрепить?</h2><small>Нажмите на нужную область тела или на цвет в строке мышцы.</small>
+ <div id="map">${mapHTML()}</div></article>
+ <article class="card quick"><h2>Питание</h2>${checks('allergies','Аллергии и исключения')}
+ <details class="optional"><summary>Меню, время и бюджет</summary>
+ ${checks('dislike','Какие продукты убрать?')+seq('meals','Приёмов пищи в день')}
+ <div class="fields">${input('from','Первый приём','time')+input('to','Последний приём','time')}</div>
+ ${select('diet','Тип питания')+seq('cooking','Время на блюдо',' мин')+select('budget','Бюджет на продукты')}<div id="percent">${percentSelect()}</div></details>
+ <small>При тяжёлой аллергии обсудите рацион с врачом. Проверяйте состав на упаковке.</small></article>
+ ${healthText(draft)}
+ ${tick('confirm','Ответы верны. Понимаю, что приложение не заменяет врача.','required')}
+ <small>Ответы хранятся в этом браузере. В профиле можно сохранить копию.</small>`
  ];
- return `<div class="steps">${[0,1,2,3].map(i=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div>${heading('Анкета · '+(step+1)+' из 4',['О вас и вашей цели','Здоровье и ограничения','Тренировки','Ваше питание'][step])}
- <form id="survey">${contents[step]()}${step===1?'<div id="reviewHealth" aria-live="polite"></div>':''}${step===3?healthText(draft):''}<div class="actions sticky">${button(step?'prev':'cancel',step?'Назад':'Отмена')+submit(step===3?'Составить план':'Дальше')}</div></form>`
+ return `<div class="steps">${[0,1,2].map(i=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div>${heading('Анкета · '+(step+1)+' из 3',['О вас и вашей цели','Здоровье и ограничения','Тренировки и питание'][step])}
+ <form id="survey">${contents[step]()}<div class="actions sticky">${button(step?'prev':'cancel',step?'Назад':'Отмена')+submit(step===2?'Составить план':'Дальше')}</div></form>`
 }
 function collect(){
  const form=$('#survey'),fd=new FormData(form);if(fd.has('nickname'))nickname=cleanName(fd.get('nickname'));
@@ -260,7 +290,8 @@ function collect(){
   else if(['sleep','wake','from','to'].includes(k))draft[k]=String(fd.get(k)).slice(0,5);
   else draft[k]=fd.get(k)
  }
- if(draft.op==='none')draft.opDate=''
+ if(draft.op==='none')draft.opDate='';
+ if(draft.goal==='keep')draft.target=draft.weight;
 }
 function finish(){
  if(!valid(draft)){message('Проверьте поля и ответы о здоровье.');return}
@@ -271,7 +302,7 @@ function finish(){
 const wday=(d=day)=>api.addDays(p.start,(block-1)*35+(week-1)*7+d);
 const hasLog=d=>data.logs.find(l=>l.date===wday(d));
 const stopped=()=>data.logs.find(x=>x.pain>=4&&!x.reviewed);
-const training=d=>api.schedules[p.sessions].includes(d);
+const training=d=>api.scheduledDays(p).includes(d);
 const phase=['Знакомство с техникой','Добавляем подходы','Добавляем повторения','Самая активная неделя','Лёгкая неделя для отдыха'];
 const names={all:'Всё тело',top:'Спина, грудь и руки',low:'Ноги и ягодицы',move:'Лёгкое кардио'};
 const macros=v=>`<div class="stats">${[['k','ккал'],['p','Белки, г'],['f','Жиры, г'],['c','Углеводы, г']].map(([k,label])=>`<div><b>${k==='k'?num(Math.round(v[k])):num(v[k])}</b><small>${label}</small></div>`).join('')}</div>`;
@@ -280,18 +311,26 @@ function strip(food=false){
  return `<div class="weekstrip">${days.map((v,i)=>`<button data-act="${food?'foodday':'day'}" data-value="${i}" aria-pressed="${active===i}" class="${training(i)&&!food?'dot':''} ${!food&&hasLog(i)?'done':''}">${v}<b>${food?['А','Б'][data.choice[i]||0]:Number(wday(i).slice(8))}</b></button>`).join('')}</div>`
 }
 const firstLogs=()=>data.logs.filter(l=>l.plan===p.start&&l.block===1&&training(l.day));
-const mayProgress=()=>firstLogs().length===p.sessions*5&&firstLogs().every(l=>l.pain===0&&l.effort<=7);
-const exerciseLine=w=>w.rest?'День восстановления':w.stopped?'Пауза в нагрузке':names[w.mode]+' · '+w.time+' мин';
+const mayProgress=()=>firstLogs().length===api.scheduledDays(p).length*5&&firstLogs().every(l=>l.pain===0&&l.effort<=7);
+const exerciseLine=w=>w.rest?'День восстановления':w.stopped?'Нужен индивидуальный подбор':(w.hips?'Верх тела сидя':names[w.mode])+' · '+w.time+' мин';
 const list=(arr)=>`<ul>${arr.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`;
 function guard(){
- return `${heading('Анкета сохранена','План на паузе')}<article class="card"><h2>Что остановило расчёт</h2>${list(plan.stop)}
- ${primary('healthEdit','Проверить ответы о здоровье')}<p>Исправьте только случайные отметки. Укажите разрешение врача, если вы его получили. При тревожных симптомах занятия и автоматический расчёт питания останутся закрыты.</p>
- ${button('edit','Открыть анкету с начала')}</article>
- <p>Профили и сохранённые записи доступны внизу экрана. Приложение не заменяет врача.</p>`
+ return `${heading('Анкета сохранена',plan.jointPending?'Уточните самочувствие':'Нагрузка на паузе')}<article class="card"><h2>Что важно учесть</h2>${list(plan.stop)}
+ ${primary('healthEdit','Проверить ответы о здоровье')}<p>Исправляйте только ошибочные отметки. Разделы внизу экрана остаются доступны.</p></article>
+ <article class="card"><h2>Расписание</h2>${strip()}<p>${dayNames[day]} · ${training(day)?'День для занятия. Нагрузка пока не назначена.':'День отдыха.'}</p>${jump('workout','Открыть календарь')}</article>
+ ${plan.menu?.week?jump('food','Перейти к меню'):''}`
 }
 function limited(){
+ if(tab==='workout')return `${heading('Неделя '+week+' из 5','Расписание')}
+ <div class="switch">${[1,2].map(n=>button('block','Цикл '+n,n,block===n?'chosen':'')).join('')}</div>
+ <div class="weeks">${phase.map((s,i)=>button('week',String(i+1),i+1,week===i+1?'chosen':'')).join('')}</div>${strip()}
+ <article class="card"><h2>${dayNames[day]}, ${nice(wday())}</h2><p>${training(day)?'В расписании это день для занятия. Нагрузка пока не назначена.':'В расписании день отдыха.'}</p>
+ <p>${equip[p.equipment]} · до ${p.duration} мин</p>
+ ${api.groups.some(g=>p.priorities[g]===2)?'<b>Выбранные акценты</b><p>'+api.groups.filter(g=>p.priorities[g]===2).map(g=>G[g]).join(', ')+'</p>':''}</article>
+ ${note(list(plan.stop),'warn')}${primary('healthEdit','Проверить ответы о здоровье')}`;
+ if(tab==='food')return plan.jointPending?food():heading('Анкета сохранена','Питание')+note('Автоматический расчёт меню приостановлен. '+list(plan.stop),'warn')+primary('healthEdit','Проверить ответы о здоровье');
  if(tab==='diary')return `${heading('Сохранённые записи','Дневник')}<article class="card"><h2>История тренировок</h2>${data.logs.length?data.logs.slice().sort(newer).map(l=>`<p>${nice(l.date,true)} · ${logName(l.exercise)}<br>Усилие ${l.effort}/10 · боль ${l.pain}/10</p>`).join(''):'<p>Записей пока нет.</p>'}
- <p>Пока план на паузе, новые тренировки и расчёты недоступны. Сохранённые данные можно скачать в профиле.</p>${jump('home','Почему план на паузе')}</article>`;
+ <p>Сохранённые данные можно скачать в профиле.</p>${jump('home','Почему нагрузка на паузе')}</article>`;
  if(tab==='profile')return heading('Мои данные','Профиль')+primary('healthEdit','Проверить ответы о здоровье')+button('edit','Вся анкета')+storagePanel();
  return guard()
 }
@@ -307,16 +346,21 @@ function home(){
  <p>${stopped()||w.stopped?'Сначала уточните ограничения у специалиста.':w.rest?'Оставьте день свободным от силовых упражнений. Оцените сон и восстановление.':w.rows.length?w.rows.slice(0,3).map(r=>r.exercise.name).join(' · ')+(w.rows.length>3?' и ещё '+(w.rows.length-3):''):w.cardio?.name||''}</p>
  ${button('tab','Расписание '+icon('arrow'),'workout','peach')}</article>
  <article class="card"><div class="line"><h2>Питание</h2>${icon('meal')}</div>${m?macros(m)+'<p>'+dayNames[foodDay]+' · Рацион '+(data.choice[foodDay]?'Б':'А')+' · '+p.meals+(p.meals>=5?' приёмов':' приёма')+'</p>':'<p>'+(plan.diet[0]||plan.menu?.error||'Проверьте анкету')+'</p>'}${jump('food','Меню и покупки')}</article></div>
- <article class="card"><div class="line"><h2>Цель и приоритеты</h2>${jump('profile','Анкета')}</div><div class="compact-map"><div>${bodyMap(p.priorities)}</div><div><h3>${goal[p.goal]}</h3><p>${num(p.weight)} → ${num(p.target)} кг</p>${[2,1,0].map(n=>`<p><b class="lv${n}">${priority[n]}</b><br>${api.groups.filter(k=>(p.priorities[k]||0)===n).map(k=>G[k]).join(', ')||'—'}</p>`).join('')}</div></div></article>${jump('diary','Открыть дневник')}`
+ <article class="card"><div class="line"><h2>Цель и приоритеты</h2>${jump('profile','Анкета')}</div><div class="compact-map"><div>${bodyMap(p.priorities)}</div><div><h3>${goal[p.goal]}</h3><p>${num(p.weight)}${p.target?' → '+num(p.target):''} кг</p>${[2,1,0].map(n=>`<p><b class="lv${n}">${priority[n]}</b><br>${api.groups.filter(k=>(p.priorities[k]||0)===n).map(k=>G[k]).join(', ')||'—'}</p>`).join('')}</div></div></article>${jump('diary','Открыть дневник')}`
 }
 const limits=()=>[p.maxWeight?'Общий вес отягощения не более '+num(p.maxWeight)+' кг. Учитывайте обе гантели.':'',p.maxPulse?'Пульс не выше '+p.maxPulse+' уд/мин. Измеряйте его сами. При достижении предела остановитесь.':'',p.bans.length?'Запреты врача — '+p.bans.map(k=>C.bans[k].toLowerCase()).join(', ')+'.':''].filter(Boolean).join(' ');
 function volume(){
- const rows=api.schedules[p.sessions].map(d=>session(d)).filter(s=>!s.stopped);
- const totals=api.groups.map(g=>[g,rows.filter(w=>w.rows.some(r=>r.exercise.groups.includes(g))).length,rows.reduce((s,w)=>s+w.rows.filter(r=>r.exercise.groups.includes(g)).reduce((a,r)=>a+r.sets,0),0)]);
+ const rows=api.scheduledDays(p).map(d=>session(d)).filter(s=>!s.stopped);
+ const counts=(r,g)=>r.exercise.groups.includes(g)&&r.exercise.id!=='breath'&&!r.exercise.tags.includes('control');
+ const totals=api.groups.map(g=>[g,rows.filter(w=>w.rows.some(r=>counts(r,g))).length,rows.reduce((s,w)=>s+w.rows.filter(r=>counts(r,g)).reduce((a,r)=>a+r.sets,0),0)]);
  return section('Какие мышцы работают за неделю',`<p>Учитываем и помощь в других движениях. Один подход тяги может задействовать несколько мышц. Подход — это несколько повторений подряд. Для самых важных мышц добавляем подход, если позволяют время и здоровье.</p>
- <table><thead><tr><th>Мышцы</th><th>Дней</th><th>Подходов</th></tr></thead><tbody>${totals.map(([g,n,s])=>`<tr><td class="lv${p.priorities[g]||0}">${G[g]}</td><td>${n}</td><td>${s}</td></tr>`).join('')}</tbody></table>
+ <table><thead><tr><th>Мышцы</th><th>Дней</th><th>Силовых подходов</th></tr></thead><tbody>${totals.map(([g,n,s])=>`<tr><td class="lv${p.priorities[g]||0}">${G[g]}</td><td>${n}</td><td>${s}</td></tr>`).join('')}</tbody></table>
  ${totals.some(([g,n])=>n<2)?note('Меньше двух занятий для некоторых групп. Проверьте длительность и частоту. При медицинских ограничениях оставьте пропуски и обсудите их со специалистом.'):'<p>Все группы задействованы минимум дважды.</p>'}
- <p>Для роста мышц часто ориентируются примерно на 10 подходов в неделю. Новичку достаточно начать с меньшего. Когда мышца только помогает в движении, она получает меньше нагрузки. Дыхание тоже не заменяет силовую работу.</p>`)
+ ${['seatedcore','seatedreach','breath'].map(id=>{
+ const n=rows.flatMap(d=>d.rows).filter(a=>a.exercise.id===id).reduce((sum,a)=>sum+a.sets,0);
+ return n?'<p><b>'+({seatedcore:'Контроль корпуса',seatedreach:'Движение жима без веса',breath:'Дыхание'})[id]+'</b> · подходов за неделю — '+n+'. В силовые подходы выше они не входят.</p>':''
+ }).join('')}
+ <p>Если мышца только помогает в движении, нагрузка на неё меньше. В начале важнее техника и самочувствие.</p>`)
 }
 function comparison(w){
  return section('Сравнить программу и замены',`<p>Слева вариант без ограничений, справа ваш план. Выполняйте только движения из своего плана.${p.diseases.includes('diast')&&p.equipment==='gym'?' Гиперэкстензию исключили. Для спины выбрана тяга с опорой грудью.':''}</p><table class="compare"><thead><tr><th>Основная программа</th><th>Изменённая</th><th>Что и почему изменилось</th></tr></thead><tbody>${w.rows.map(r=>`<tr class="${r.reason?'changed':''}"><td>${r.original?.name||'—'}</td><td>${r.exercise.name}</td><td>${r.reason||'Без изменений'}</td></tr>`).join('')+w.absent.map(a=>`<tr class="changed"><td>${a.x.name}</td><td>Пропуск</td><td>${a.why}</td></tr>`).join('')}</tbody></table>`,!!w.restricted||w.sore)
@@ -327,6 +371,41 @@ function rowHTML(r,i){
  <div class="xbody">${data.pictures?exercisePicture(x):''}<div><b class="lv${p.priorities[r.g]||0}">${x.groups.map(g=>G[g]).join(', ')}</b><p>${x.tech}</p>${r.reason?note(r.reason):''}
  ${r.manual?(hasLog(day)?'':button('dropExtra','Убрать из занятия',x.id,'danger')):r.alternatives.length?button('swap',icon('swap')+' Заменить',i):'<small>Другой подходящей замены нет. При дискомфорте пропустите упражнение.</small>'}</div></div></details>`
 }
+function selectionSummary(w){
+ const title=api.groups.filter(k=>p.priorities[k]===2&&(w.mode==='all'||w.rows.some(r=>r.g===k)||w.absent.some(a=>a.g===k)));
+ if(!w.restricted&&!title.length||w.mode==='move')return '';
+ const counts=title.map(k=>{
+  const assigned=w.rows.filter(r=>r.g===k&&r.exercise.id!=='breath');
+  const issue=w.absent.find(a=>a.g===k);
+  const controlled=assigned.some(r=>r.exercise.tags.includes('control'));
+  const detail=assigned.length?assigned.map(r=>r.exercise.name).join(' · '):'Отдельное упражнение не выбрано';
+  const label=controlled?(k==='abs'?'Контроль корпуса без движения ног':'Отработка движения без отягощения'):!assigned.length?(issue?.why||'Зависит от расписания и ограничений'):'';
+  return `<div class="focusLine"><b>${G[k]}</b><span>${detail}${label?'<small>'+esc(label)+'</small>':''}</span></div>`
+ }).join('');
+ const why=w.hips?'Выбрали движения сидя без силовой нагрузки на ноги. Не отталкивайтесь ногами. Если сидеть больно или боль усиливается, остановитесь.':'';
+ const freq=w.hips&&p.sessions>3?'На этой неделе занятия сидя — '+api.scheduledDays(p).map(i=>days[i]).join(', ')+'. Между ними оставили дни для восстановления.':'';
+ return `<article class="card focusBox"><h3>${title.length?'Ваши акценты':'Что изменилось'}</h3>
+ ${counts}${why?'<p>'+why+' '+freq+'</p>':''}${w.restricted?sectionDetails():''}</article>`
+}
+function sectionDetails(){
+ const lines=[
+  ['Место',equip[p.equipment]],
+  ['Состояния',p.diseases.map(k=>C.diseases[k].name).join(', ')],
+  ['Боль',p.pain.map(k=>C.pain[k].name).join(', ')],
+  ['Операция',p.op==='none'?'':C.surgery[p.op].name],
+  ['Запреты',p.bans.map(k=>C.bans[k]).join(', ')],
+  ['Вес отягощения',p.maxWeight?'до '+num(p.maxWeight)+' кг':''],
+  ['Пульс',p.maxPulse?'до '+num(p.maxPulse)+' уд/мин':'']
+ ];
+ return `<details class="optional"><summary>Что учтено при подборе</summary>${lines.filter(a=>a[1]).map(a=>'<p><b>'+a[0]+'</b><br>'+esc(a[1])+'</p>').join('')}${button('healthEdit','Проверить ответы о здоровье')}</details>`
+}
+function missingSession(w){
+ const shoulder=p.bans.includes('shoulder')||p.pain.includes('shoulder')||p.diseases.includes('shoulder');
+ const limit=w.hips&&shoulder?'Одновременно ограничены нагрузка на ноги и движения плечом. Поэтому жимы и сведения рук не вошли в план.':'По вашим ответам подходящих движений для самостоятельной тренировки пока недостаточно.';
+ return `<article class="card"><h2>Нужен индивидуальный подбор</h2><p>${limit}</p>
+ <p>Проверьте выбранное оборудование и ограничения. Исправляйте только ошибки. Уточните у специалиста, какие движения доступны.</p>${sectionDetails()}${button('edit','Проверить анкету')}</article>`
+}
+
 function work(){
  const w=session(),l=hasLog(day);
  const head=`${heading('План на 5 недель','Тренировки')}<div class="switch">${[1,2].map(n=>button('block','Цикл '+n,n,block===n?'chosen':'')).join('')}</div>
@@ -337,11 +416,13 @@ function work(){
  <h2>${dayNames[day]}, ${nice(wday())}</h2>`;
  if(stopped())return head+note('В дневнике отмечена боль от 4 из 10. Нагрузку приостановили. Обратитесь к врачу и обновите ограничения.','warn')+jump('diary','Открыть запись')+safety();
  if(w.rest)return head+'<article class="card"><h2>День восстановления</h2><p>Силовой нагрузки сегодня нет. Отметьте самочувствие перед следующим занятием.</p>'+button('next','Следующая тренировка '+icon('arrow'))+'</article>'+volume()+safety();
- if(w.stopped)return head+note('Подходящего занятия сейчас нет. Уточните у врача или физиотерапевта, какие движения допустимы.','warn')+safety();
+ if(w.stopped)return head+missingSession(w)+safety();
  return head+`<div class="line"><b>${exerciseLine(w)}</b><b>Усилие ${w.effort}/10</b></div>
+ ${w.rows.length?'<div class="workTotal">Упражнений в занятии <b>'+w.rows.length+'</b></div>':''}
+ ${selectionSummary(w)}
  ${limits()?note(limits(),'warn'):''}${w.sore?note('После последней оценки снизили нагрузку. Упражнения, вызвавшие боль, исключены. Если боль не прошла, отложите занятие и обратитесь к врачу.','warn'):''}
  ${safety()}
- <p class="efforthelp">${w.effort<=4?'Занимайтесь легко. Вы должны говорить полными фразами.':w.effort<=6?'В конце подхода у вас должны оставаться силы ещё на несколько повторений.':'Работайте с запасом. Снизьте вес, если не получается сохранить технику.'} Нажмите на упражнение, чтобы увидеть движения и подсказки.</p><article class="card"><h3>Разминка · ${w.warm} мин</h3><p>${w.cardio?'Начните спокойно. Первые 5 минут — '+w.cardio.name+'. Ещё 5 минут мягко подвигайте руками и ногами в разрешённых направлениях. Последние 5 минут повторите первые движения без веса.':'Только согласованные со специалистом движения. 5 минут мягких движений в доступных суставах, затем 10 минут репетиции разрешённых упражнений без веса.'}</p></article>
+ <p class="efforthelp">${w.effort<=4?'Занимайтесь легко. Вы должны говорить полными фразами.':w.effort<=6?'В конце подхода у вас должны оставаться силы ещё на несколько повторений.':'Работайте с запасом. Снизьте вес, если не получается сохранить технику.'} Нажмите на упражнение, чтобы увидеть движения и подсказки.</p><article class="card"><h3>Разминка · ${w.warm} мин</h3><p>${w.cardio?'Начните спокойно. Первые 5 минут — '+w.cardio.name+'. Ещё 5 минут мягко подвигайте руками и ногами в разрешённых направлениях. Последние 5 минут повторите первые движения без веса.':w.hips?'Устройтесь на сиденье с опорой для спины. Первые 5 минут плавно двигайте руками в удобном диапазоне. Затем 10 минут репетируйте доступные движения без веса, с паузами. Если сидеть неудобно или боль усиливается, остановитесь.':'5 минут мягких движений в доступных суставах, затем 10 минут репетиции разрешённых упражнений без веса.'}</p></article>
  ${w.rows.map(rowHTML).join('')}${(w.omitted||[]).map(o=>note(logName(o.id)+' · '+esc(o.why),'warn')+(l?'':button('dropExtra','Убрать из занятия',o.id))).join('')}${w.mode!=='move'&&!l?button('chooseMore','+ Добавить упражнение','','soft addMove'):''}
  ${w.minutes?`<article class="card"><h3>Кардио · ${w.minutes} мин</h3><div class="xbody">${data.pictures?exercisePicture(w.cardio):''}<p>${w.cardio.name}. ${w.cardio.tech} Темп разговорный, усилие до ${Math.min(w.effort,4)}/10.</p></div>${w.cardioPool.length>1&&!l?button('pickCardio','Заменить кардио'):''}</article>`:!w.cardio?note('Подходящего кардио в базе нет. Обсудите доступный вариант со специалистом.'):'<p>Кардио можно провести отдельно в другой день в комфортном темпе.</p>'}
  <article class="card"><h3>Заминка · ${w.cool} мин</h3><p>Постепенно замедлите движения, снимите сопротивление. Спокойно дышите до восстановления обычного ритма.</p>
@@ -510,8 +591,8 @@ function extraSubmit(form){
 
 function profile(){
  return `${heading('Личные настройки','Профиль')}
- <article class="card"><h2>${goal[p.goal]}</h2><p>${p.age} лет · ${num(p.height)} см · ${num(p.weight)} кг → ${num(p.target)} кг</p>
- <p>${esc(p.job)} · Сон ${p.sleep} – ${p.wake}<br>${esc(p.usual)}</p><p>${equip[p.equipment]} · до ${p.duration} мин<br>${api.schedules[p.sessions].map(i=>days[i]).join(', ')} · с ${nice(p.start,true)}</p><p>${diet[p.diet]} · ${p.from} – ${p.to}</p>${primary('edit','Изменить анкету')}
+ <article class="card"><h2>${goal[p.goal]}</h2><p>${p.age} лет · ${num(p.height)} см · ${num(p.weight)} кг${p.target?' → '+num(p.target)+' кг':''}</p>
+ <p>${p.job?esc(p.job)+' · ':''}Сон ${p.sleep} – ${p.wake}<br>${esc(p.usual)}</p><p>${equip[p.equipment]} · до ${p.duration} мин<br>${api.scheduledDays(p).map(i=>days[i]).join(', ')} · с ${nice(p.start,true)}</p><p>${diet[p.diet]} · ${p.from} – ${p.to}</p>${primary('edit','Изменить анкету')}
  <p>Новые ответы пересчитают расписание и рационы. Выбранные замены и поправка калорий сбросятся. Дневник сохранится.</p></article>
  <article class="card"><h2>Упражнения и продукты</h2><p>${db.exercises.length} движений и ${db.meals.length} рецептов в базе. При подборе учитываются ваши ограничения.</p><div class="actions">${button('pictures',data.pictures?'Скрыть картинки':'Показать картинки')+button('catalog','Все доступные упражнения')+button('newOwn','+ Своё упражнение')+button('source','Продукты на 100 г')+button('about','Методика')+button('install','Установка')}</div></article>${storagePanel()}`
 }
@@ -525,7 +606,7 @@ function render(up=true){
  const blocked=plan?.stop.length;
  el('#who',damaged||draft?'':p?button('people','<span class="avatar">'+esc(label().slice(0,1).toUpperCase())+'</span><span class="personname">'+esc(label())+'</span><small>Сменить</small>'+icon('swap'),'','selector'):'');
  nav.hidden=!!draft||!p||!!damaged;
- nav.innerHTML=nav.hidden?'':Object.entries(blocked?{home:'Главная',diary:'Дневник',profile:'Профиль'}:{home:'Главная',workout:'Занятия',food:'Питание',diary:'Дневник',profile:'Профиль'}).map(([k,t])=>button('tab',icon(k)+t,k,tab===k?'active':'')).join('');
+ nav.innerHTML=nav.hidden?'':Object.entries({home:'Главная',workout:'Занятия',food:'Питание',diary:'Дневник',profile:'Профиль'}).map(([k,t])=>button('tab',icon(k)+t,k,tab===k?'active':'')).join('');
  main.innerHTML=(temporary?note('Хранилище недоступно. Записи могут исчезнуть. Сделайте копию перед выходом.','warn'):'')+(damaged?note('Не удалось прочитать сохранённую анкету. Сначала сохраните исходный файл или очистите записи.','warn')+button('raw','Скачать исходный файл')+button('import','Загрузить копию')+button('erase','Очистить','','danger'):draft?questionnaire():!p?welcome():blocked?limited():({home,workout:work,food,diary,profile})[tab]());
  if(draft&&step===1)updateConditions();
  if(up){window.scrollTo(0,0);main.focus({preventScroll:true})}
@@ -538,14 +619,15 @@ function archive(raw){
 document.addEventListener('invalid',e=>{
  const field=e.target;
  if(field.closest('#survey')){
+  const detail=field.closest('details');if(detail)detail.open=true;
   message(field.type==='checkbox'?'Проверьте ответ в выделенной строке и подтвердите его, если он верный.':'Проверьте выделенное поле анкеты.');
   field.scrollIntoView({block:'center'})
  }
 },true);
 document.addEventListener('change',e=>{
  if(e.target.id==='groupFilter')return filterLibrary();
- if(e.target.name==='op'&&draft){for(const k of ['cleared','rulesChecked','healthChecked'])$('#survey [name="'+k+'"]').checked=false;updateConditions()}
- if(e.target.name==='goal'&&draft){draft.goal=e.target.value;draft.percent=({gain:7,keep:0,loss:15})[draft.goal];el('#percent',percentSelect())}
+ if(e.target.name==='op'&&draft){for(const k of ['cleared','rulesChecked','steady','healthChecked']){$('#survey [name="'+k+'"]').checked=false;draft[k]=false}updateConditions()}
+ if(e.target.name==='goal'&&draft){draft.goal=e.target.value;draft.percent=({gain:7,keep:0,loss:15})[draft.goal];if($('#percent'))el('#percent',percentSelect())}
 });
 $('#import').onchange=async e=>{
  const file=e.target.files[0];if(!file)return;
@@ -566,7 +648,7 @@ document.addEventListener('click',e=>{
  const {act,value:v}=a.dataset,n=Number(v);
  if(plan?.stop?.length&&!draft&&['catalog','chooseMore','makeExercise','addFromBook','cardioChoice','log','swap','swapTo','zoom','tuneAdd','adjust','intake','mass','source','shop'].includes(act))return;
  switch(act){
- case 'install':return modal('Установка на телефон',`<small>Мой план · Версия 1.1.1</small><p>Вы уже в приложении. Закройте это окно, чтобы вернуться. «План офлайн» означает, что можно открыть план и без интернета. Когда сохранятся картинки, появится «Офлайн готов».</p>${button('close','Вернуться в приложение')}${globalThis.BUNDLED?note('Это копия для просмотра. Для установки откройте HTTPS-ссылку на приложение.'):note(ready?(artOffline?'Приложение и картинки сохранены для работы без сети.':'План доступен без интернета. Чтобы сохранить картинки, оставьте страницу открытой с включённым интернетом. Если картинки не появились, обновите страницу.'):'Откройте страницу по HTTPS при включённом интернете и дождитесь отметки «Офлайн готов».')}<h3>iPhone</h3><p>Откройте сайт в Safari. Нажмите «Поделиться», затем «На экран Домой». Если есть пункт «Открывать как веб-приложение», включите его. Нажмите «Добавить».</p><h3>Android</h3><p>В Chrome откройте меню ⋮, выберите «Добавить на главный экран» и «Установить». Запустите с иконки при включённом интернете, затем попробуйте без сети.</p><p>Сначала установите, затем заполните анкету. Браузер и установленная копия могут хранить записи отдельно.</p>`);
+ case 'install':return modal('Установка на телефон',`<small>Мой план · Версия 1.2</small><p>Вы уже в приложении. Закройте это окно, чтобы вернуться. «План офлайн» означает, что можно открыть план и без интернета. Когда сохранятся картинки, появится «Офлайн готов».</p>${button('close','Вернуться в приложение')}${globalThis.BUNDLED?note('Это копия для просмотра. Для установки откройте HTTPS-ссылку на приложение.'):note(ready?(artOffline?'Приложение и картинки сохранены для работы без сети.':'План доступен без интернета. Чтобы сохранить картинки, оставьте страницу открытой с включённым интернетом. Если картинки не появились, обновите страницу.'):'Откройте страницу по HTTPS при включённом интернете и дождитесь отметки «Офлайн готов».')}<h3>iPhone</h3><p>Откройте сайт в Safari. Нажмите «Поделиться», затем «На экран Домой». Если есть пункт «Открывать как веб-приложение», включите его. Нажмите «Добавить».</p><h3>Android</h3><p>В Chrome откройте меню ⋮, выберите «Добавить на главный экран» и «Установить». Запустите с иконки при включённом интернете, затем попробуйте без сети.</p><p>Сначала установите, затем заполните анкету. Браузер и установленная копия могут хранить записи отдельно.</p>`);
  case 'about':return modal('Как работает план',`<p>Приложение для взрослых. Анкета использует общие принципы предварительной оценки ACSM и PAR-Q+. Это не официальный опросник и не медицинский допуск.</p><p>Порядок упражнений зависит от приоритетов. Время и ограничения могут сократить объём. Сначала освойте технику. При изменении самочувствия прекратите занятие и обновите анкету до следующей тренировки.</p><p>ВОЗ рекомендует взрослым ориентироваться на 150–300 минут умеренной активности в неделю и силовую нагрузку минимум дважды. При отсутствии противопоказаний добавляйте привычную ходьбу постепенно. Это ориентир, а не требование выполнить всё сразу.</p><p>Расход и порции приблизительны. В меню не оцениваются все витамины и минералы. Справочник продуктов показывает способ взвешивания. Учитывайте состав на упаковке.</p><p>Иллюстрации показывают общий вид движения. Смотрите на подсказки к своему варианту. Выбирайте вес с тренером.</p><p><a target="_blank" rel="noreferrer" href="https://github.com/MarvinNazari/exercise-images">Изображения упражнений · CC0</a></p><p>Расчёты выполняются на устройстве. Ссылки ниже требуют интернета.</p><p><a target="_blank" rel="noreferrer" href="https://www.who.int/europe/news-room/fact-sheets/item/physical-activity">ВОЗ</a> · <a target="_blank" rel="noreferrer" href="https://acsm.org/wp-content/uploads/2026/03/Resistance-Training-Position-Stand-infographic.pdf">ACSM</a> · <a target="_blank" rel="noreferrer" href="https://pubmed.ncbi.nlm.nih.gov/2305711/">Миффлин и соавторы</a> · <a target="_blank" rel="noreferrer" href="https://fdc.nal.usda.gov/">USDA</a> · <a target="_blank" rel="noreferrer" href="https://github.com/yuhonas/free-exercise-db">Free Exercise DB</a></p>`);
  case 'home':if(draft)return;tab='home';if(p)resetDate();break;
  case 'tab':tab=v;if(v==='home')resetDate();break;
@@ -587,8 +669,8 @@ document.addEventListener('click',e=>{
   const k=pickState.k,previous=draft[k].join(),keys=[...pickState.keys];
   draft[k]=keys;dialog.close();$('#picked-'+k).textContent=pickNames(k,keys);
   if(previous!==keys.join()&&step===1){
-   for(const id of ['healthChecked','rulesChecked',...(['diseases','pain','symptoms'].includes(k)?['cleared','exam','controlled']:[])]){
-    const t=$('#survey [name="'+id+'"]');if(t)t.checked=false
+   for(const id of ['healthChecked','rulesChecked','steady',...(['diseases','pain','symptoms'].includes(k)?['cleared','exam','controlled']:[])]){
+    const t=$('#survey [name="'+id+'"]');if(t)t.checked=false;draft[id]=false
    }
    updateConditions()
   }return
@@ -675,8 +757,8 @@ document.addEventListener('submit',e=>{
  e.preventDefault();const form=e.target;
  if(form.id==='survey'){
   collect();
-  if(step===2&&(!api.dateOK(draft.start)||weekday(draft.start)!==0)){message('Для начала недели выберите понедельник.');form.elements.start.focus();return}
-  if(step<3){step++;render()}else finish();return
+  if(step===2&&(!api.dateOK(draft.start)||weekday(draft.start)!==0)){form.elements.start.closest('details').open=true;message('Для начала недели выберите понедельник.');form.elements.start.focus();return}
+  if(step<2){step++;render()}else finish();return
  }
  if(form.id==='addExercise'||form.id==='newExercise')return extraSubmit(form);
  const fd=new FormData(form),value=k=>Number(fd.get(k)),date=fd.get('date');
@@ -708,7 +790,7 @@ if(!globalThis.BUNDLED&&'serviceWorker' in navigator){
   ready=true;offlineLabel();
   const pictures=await imagesReady;
   if(pictureCopy&&pictures['129end']&&'caches' in globalThis){
-   const store='personal-plan-pwa:'+registration.scope+':1.1.1';
+   const store='personal-plan-pwa:'+registration.scope+':1.2.0';
    if(await caches.has(store)){
     const c=await caches.open(store),url=new URL('./pictures.json',registration.scope).href;
     if(!await c.match(url))await c.put(url,pictureCopy);

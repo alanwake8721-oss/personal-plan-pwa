@@ -66,3 +66,11 @@ dialog h2,dialog p,.exercise summary,.exercise p,.notice,td,main p{overflow-wrap
 @media(max-width:700px){.pickTop{top:-18px}.pickerFooter{bottom:-18px}.installBox{gap:7px}.pickrow{font-size:15px}.selectBox{padding:10px 11px}#offline{font-size:13px;padding:8px}.field input,.field select{font-size:16px}.actions.sticky{flex-wrap:wrap}.sticky button{padding:11px 12px}}
 @media(max-width:370px){.brand{font-size:18px;gap:5px}.installBox{gap:4px}#network{font-size:11px;max-width:62px;white-space:normal;text-align:right;line-height:1.2}#offline{font-size:12px;padding:6px}.sticky button{font-size:14px;padding:10px}.field select{padding-inline:6px}}
 @media (hover:hover){.pickrow:hover,.libItem:hover,.selectBox:hover{background:#f2effe}}
+#survey .quick{padding-block:14px}.quick .field{margin-block:5px 10px}.quick .selectBox{margin-block:7px;min-height:54px;padding-block:8px}.quick .selectBox small{margin-top:2px}.quick .field input,.quick .field select{min-height:45px;padding-block:9px}.quick .field input[type=checkbox]{min-height:0}
+.optional summary{font-weight:650;cursor:pointer;color:var(--violet);padding-block:10px;font-size:15px}
+.optional[open]>summary{margin-bottom:5px}.optional:not(.card){border-top:1px solid var(--line);margin-top:10px}
+.workTotal{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:600;background:#ede8fc;border-radius:15px;color:#422699;padding:11px 15px}
+.workTotal b{font-size:20px;line-height:1}.focusBox h3{margin:0 0 10px}.focusBox p{font-size:15px;margin-bottom:8px}.focusLine{display:grid;grid-template-columns:minmax(65px,24%) 1fr;gap:12px;padding:10px 0;font-size:15px;border-top:1px solid var(--line)}
+.focusLine b{color:#873450}.focusLine small{font-size:13px;margin-top:3px;display:block}.urgent{font-size:14px;color:#87324b}
+#care .tick{padding:9px 0}#reviewHealth ul{padding-left:17px}#survey .steps{margin-bottom:12px}
+@media(max-width:540px){#survey .field:has(select[name=activity]),#survey .field:has(select[name=level]){grid-column:1/-1}.quick .fields .field{min-width:0}.quick .field select{width:100%;max-width:100%}.quick .selectBox b{font-size:14px}.quick .field select[name=activity]{font-size:16px}.focusLine{font-size:14px}}
