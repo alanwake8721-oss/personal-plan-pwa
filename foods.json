@@ -1,0 +1,717 @@
+{
+ "oats": {
+  "name": "Овсяная крупа",
+  "fdc": 169705,
+  "tags": [
+   "gluten"
+  ],
+  "source": "Oats (Includes foods for USDA's Food Distribution Program)",
+  "p": 16.89,
+  "f": 6.9,
+  "c": 66.27,
+  "k": 389.0,
+  "unit": "сухой вес"
+ },
+ "rice": {
+  "name": "Бурый рис",
+  "fdc": 169703,
+  "tags": [],
+  "source": "Rice, brown, long-grain, raw (Includes foods for USDA's Food Distribution Program)",
+  "f": 3.2,
+  "c": 76.25,
+  "k": 367.0,
+  "p": 7.54,
+  "unit": "сухой вес"
+ },
+ "millet": {
+  "name": "Пшено",
+  "fdc": 169702,
+  "tags": [],
+  "source": "Millet, raw",
+  "f": 4.22,
+  "c": 72.85,
+  "k": 378.0,
+  "p": 11.02,
+  "unit": "сухой вес"
+ },
+ "quinoa": {
+  "name": "Киноа",
+  "fdc": 168874,
+  "tags": [],
+  "source": "Quinoa, uncooked",
+  "p": 14.12,
+  "f": 6.07,
+  "c": 64.16,
+  "k": 368.0,
+  "unit": "сухой вес"
+ },
+ "bulgur": {
+  "name": "Булгур",
+  "fdc": 170688,
+  "tags": [
+   "gluten"
+  ],
+  "source": "Bulgur, dry",
+  "f": 1.33,
+  "c": 75.87,
+  "k": 342.0,
+  "p": 12.29,
+  "unit": "сухой вес"
+ },
+ "pasta": {
+  "name": "Цельнозерновые макароны",
+  "fdc": 169738,
+  "tags": [
+   "gluten"
+  ],
+  "source": "Pasta, whole-wheat, dry (Includes foods for USDA's Food Distribution Program)",
+  "p": 13.87,
+  "f": 2.93,
+  "c": 73.37,
+  "k": 352.0,
+  "unit": "сухой вес"
+ },
+ "cous": {
+  "name": "Кускус",
+  "fdc": 169699,
+  "tags": [
+   "gluten"
+  ],
+  "source": "Couscous, dry",
+  "p": 12.76,
+  "f": 0.64,
+  "c": 77.43,
+  "k": 376.0,
+  "unit": "сухой вес"
+ },
+ "bread": {
+  "name": "Ржаной хлеб",
+  "fdc": 172684,
+  "tags": [
+   "gluten"
+  ],
+  "source": "Bread, rye",
+  "k": 259.0,
+  "p": 8.5,
+  "f": 3.3,
+  "c": 48.3,
+  "unit": "готовый вес"
+ },
+ "crisp": {
+  "name": "Ржаные хлебцы",
+  "fdc": 172744,
+  "tags": [
+   "gluten"
+  ],
+  "source": "Crackers, rye, wafers, plain",
+  "f": 0.9,
+  "c": 80.4,
+  "k": 334.0,
+  "p": 9.6,
+  "unit": "готовый вес"
+ },
+ "lentil": {
+  "name": "Чечевица отварная",
+  "fdc": 172421,
+  "tags": [],
+  "source": "Lentils, mature seeds, cooked, boiled, without salt",
+  "c": 20.13,
+  "k": 116.0,
+  "p": 9.02,
+  "f": 0.38,
+  "unit": "готовый вес"
+ },
+ "chickpea": {
+  "name": "Нут отварной",
+  "fdc": 173757,
+  "tags": [],
+  "source": "Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt",
+  "c": 27.42,
+  "k": 164.0,
+  "f": 2.59,
+  "p": 8.86,
+  "unit": "готовый вес"
+ },
+ "beans": {
+  "name": "Красная фасоль отварная",
+  "fdc": 175194,
+  "tags": [],
+  "source": "Beans, kidney, red, mature seeds, cooked, boiled, without salt",
+  "c": 22.8,
+  "k": 127.0,
+  "f": 0.5,
+  "p": 8.67,
+  "unit": "готовый вес"
+ },
+ "whitebean": {
+  "name": "Белая фасоль отварная",
+  "fdc": 175203,
+  "tags": [],
+  "source": "Beans, white, mature seeds, cooked, boiled, without salt",
+  "c": 25.09,
+  "k": 139.0,
+  "p": 9.73,
+  "f": 0.35,
+  "unit": "готовый вес"
+ },
+ "tofu": {
+  "name": "Тофу плотный",
+  "fdc": 172475,
+  "tags": [
+   "soy"
+  ],
+  "source": "Tofu, raw, firm, prepared with calcium sulfate",
+  "c": 2.78,
+  "k": 144.0,
+  "p": 17.27,
+  "f": 8.72,
+  "unit": "готовый вес"
+ },
+ "tempeh": {
+  "name": "Темпе готовый",
+  "fdc": 172467,
+  "tags": [
+   "soy"
+  ],
+  "source": "Tempeh, cooked",
+  "p": 19.91,
+  "c": 7.62,
+  "k": 195.0,
+  "f": 11.38,
+  "unit": "готовый вес"
+ },
+ "edam": {
+  "name": "Эдамаме отварные",
+  "fdc": 168411,
+  "tags": [
+   "soy"
+  ],
+  "source": "Edamame, frozen, prepared",
+  "f": 5.2,
+  "c": 8.91,
+  "k": 121.0,
+  "p": 11.91,
+  "unit": "готовый вес"
+ },
+ "soya": {
+  "name": "Соевые бобы отварные",
+  "fdc": 174271,
+  "tags": [
+   "soy"
+  ],
+  "source": "Soybeans, mature cooked, boiled, without salt",
+  "c": 8.36,
+  "k": 172.0,
+  "p": 18.21,
+  "f": 8.97,
+  "unit": "готовый вес"
+ },
+ "gluten": {
+  "name": "Пшеничная клейковина",
+  "fdc": 168147,
+  "tags": [
+   "gluten"
+  ],
+  "source": "Vital wheat gluten",
+  "p": 75.16,
+  "f": 1.85,
+  "c": 13.79,
+  "k": 370.0,
+  "unit": "сухой вес"
+ },
+ "peanut": {
+  "name": "Арахисовая паста",
+  "fdc": 172470,
+  "tags": [
+   "peanut",
+   "nuts"
+  ],
+  "source": "Peanut butter, smooth style, without salt",
+  "p": 22.21,
+  "f": 51.36,
+  "c": 22.31,
+  "k": 598.0,
+  "unit": "готовый вес"
+ },
+ "milk": {
+  "name": "Молоко 2%",
+  "fdc": 171267,
+  "tags": [
+   "milk"
+  ],
+  "source": "Milk, reduced fat, fluid, 2% milkfat, with added vitamin A and vitamin D",
+  "p": 3.3,
+  "c": 4.8,
+  "k": 50.0,
+  "f": 1.98,
+  "unit": "готовый вес"
+ },
+ "yog": {
+  "name": "Греческий йогурт без добавок 0%",
+  "fdc": 170894,
+  "tags": [
+   "milk"
+  ],
+  "source": "Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)",
+  "p": 10.19,
+  "f": 0.39,
+  "c": 3.6,
+  "k": 59.0,
+  "unit": "готовый вес"
+ },
+ "cottage": {
+  "name": "Творог зернёный 2%",
+  "fdc": 172182,
+  "tags": [
+   "milk"
+  ],
+  "source": "Cheese, cottage, lowfat, 2% milkfat",
+  "f": 2.27,
+  "c": 4.76,
+  "k": 81.0,
+  "p": 10.45,
+  "unit": "готовый вес"
+ },
+ "cheese": {
+  "name": "Моцарелла из частично обезжиренного молока",
+  "fdc": 170847,
+  "tags": [
+   "milk"
+  ],
+  "source": "Cheese, mozzarella, part skim milk",
+  "k": 254.0,
+  "f": 15.92,
+  "p": 24.26,
+  "c": 2.77,
+  "unit": "готовый вес"
+ },
+ "egg": {
+  "name": "Яйцо без скорлупы",
+  "fdc": 171287,
+  "tags": [
+   "egg"
+  ],
+  "source": "Egg, whole, raw, fresh",
+  "k": 143.0,
+  "p": 12.56,
+  "f": 9.51,
+  "c": 0.72,
+  "unit": "до приготовления"
+ },
+ "eggwhite": {
+  "name": "Яичный белок",
+  "fdc": 172183,
+  "tags": [
+   "egg"
+  ],
+  "source": "Egg, white, raw, fresh",
+  "p": 10.9,
+  "f": 0.17,
+  "k": 52.0,
+  "c": 0.73,
+  "unit": "до приготовления"
+ },
+ "chicken": {
+  "name": "Куриная грудка без кожи",
+  "fdc": 171077,
+  "tags": [
+   "meat"
+  ],
+  "source": "Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw",
+  "f": 2.62,
+  "k": 120.0,
+  "p": 22.5,
+  "c": 0.0,
+  "unit": "до приготовления"
+ },
+ "turkey": {
+  "name": "Филе грудки индейки",
+  "fdc": 174515,
+  "tags": [
+   "meat"
+  ],
+  "source": "Turkey, retail parts, breast, meat only, raw",
+  "f": 2.33,
+  "c": 0.0,
+  "k": 114.0,
+  "p": 23.34,
+  "unit": "до приготовления"
+ },
+ "salmon": {
+  "name": "Сёмга",
+  "fdc": 175167,
+  "tags": [
+   "fish"
+  ],
+  "source": "Fish, salmon, Atlantic, farmed, raw",
+  "k": 208.0,
+  "f": 13.42,
+  "p": 20.42,
+  "c": 0.0,
+  "unit": "до приготовления"
+ },
+ "cod": {
+  "name": "Треска",
+  "fdc": 171955,
+  "tags": [
+   "fish"
+  ],
+  "source": "Fish, cod, Atlantic, raw",
+  "k": 82.0,
+  "p": 17.81,
+  "f": 0.67,
+  "c": 0.0,
+  "unit": "до приготовления"
+ },
+ "tuna": {
+  "name": "Тунец в воде без заливки",
+  "fdc": 173709,
+  "tags": [
+   "fish"
+  ],
+  "source": "Fish, tuna, light, canned in water, drained solids (Includes foods for USDA's Food Distribution Program)",
+  "f": 0.96,
+  "k": 86.0,
+  "p": 19.44,
+  "c": 0.0,
+  "unit": "готовый вес"
+ },
+ "oil": {
+  "name": "Оливковое масло",
+  "fdc": 171413,
+  "tags": [],
+  "source": "Oil, olive, salad or cooking",
+  "f": 100.0,
+  "c": 0.0,
+  "k": 884.0,
+  "p": 0.0,
+  "unit": "до приготовления"
+ },
+ "sun": {
+  "name": "Подсолнечное масло",
+  "fdc": 171025,
+  "tags": [],
+  "source": "Oil, sunflower, linoleic, (approx. 65%)",
+  "p": 0.0,
+  "f": 100.0,
+  "c": 0.0,
+  "k": 884.0,
+  "unit": "до приготовления"
+ },
+ "walnut": {
+  "name": "Грецкий орех",
+  "fdc": 170187,
+  "tags": [
+   "nuts"
+  ],
+  "source": "Nuts, walnuts, english",
+  "c": 13.71,
+  "k": 654.0,
+  "p": 15.23,
+  "f": 65.21,
+  "unit": "до приготовления"
+ },
+ "pepita": {
+  "name": "Тыквенные семечки",
+  "fdc": 170556,
+  "tags": [
+   "seeds"
+  ],
+  "source": "Seeds, pumpkin and squash seed kernels, dried",
+  "c": 10.71,
+  "k": 559.0,
+  "p": 30.23,
+  "f": 49.05,
+  "unit": "до приготовления"
+ },
+ "seeds": {
+  "name": "Семечки подсолнечника",
+  "fdc": 170562,
+  "tags": [
+   "seeds"
+  ],
+  "source": "Seeds, sunflower seed kernels, dried",
+  "p": 20.78,
+  "f": 51.46,
+  "c": 20.0,
+  "k": 584.0,
+  "unit": "до приготовления"
+ },
+ "flax": {
+  "name": "Семена льна",
+  "fdc": 169414,
+  "tags": [
+   "seeds"
+  ],
+  "source": "Seeds, flaxseed",
+  "f": 42.16,
+  "p": 18.29,
+  "c": 28.88,
+  "k": 534.0,
+  "unit": "до приготовления"
+ },
+ "kiwi": {
+  "name": "Киви",
+  "fdc": 168153,
+  "tags": [],
+  "source": "Kiwifruit, green, raw",
+  "p": 1.14,
+  "f": 0.52,
+  "c": 14.66,
+  "k": 61.0,
+  "unit": "до приготовления"
+ },
+ "apple": {
+  "name": "Яблоко",
+  "fdc": 171688,
+  "tags": [],
+  "source": "Apples, raw, with skin (Includes foods for USDA's Food Distribution Program)",
+  "c": 13.81,
+  "k": 52.0,
+  "f": 0.17,
+  "p": 0.26,
+  "unit": "до приготовления"
+ },
+ "berry": {
+  "name": "Голубика",
+  "fdc": 171711,
+  "tags": [],
+  "source": "Blueberries, raw",
+  "c": 14.49,
+  "k": 57.0,
+  "f": 0.33,
+  "p": 0.74,
+  "unit": "до приготовления"
+ },
+ "straw": {
+  "name": "Клубника",
+  "fdc": 167762,
+  "tags": [],
+  "source": "Strawberries, raw",
+  "f": 0.3,
+  "p": 0.67,
+  "c": 7.68,
+  "k": 32.0,
+  "unit": "до приготовления"
+ },
+ "pear": {
+  "name": "Груша",
+  "fdc": 169118,
+  "tags": [],
+  "source": "Pears, raw",
+  "f": 0.14,
+  "c": 15.23,
+  "k": 57.0,
+  "p": 0.36,
+  "unit": "до приготовления"
+ },
+ "orange": {
+  "name": "Апельсин",
+  "fdc": 169097,
+  "tags": [],
+  "source": "Oranges, raw, all commercial varieties",
+  "f": 0.12,
+  "c": 11.75,
+  "k": 47.0,
+  "p": 0.94,
+  "unit": "до приготовления"
+ },
+ "avo": {
+  "name": "Авокадо",
+  "fdc": 171705,
+  "tags": [],
+  "source": "Avocados, raw, all commercial varieties",
+  "p": 2.0,
+  "f": 14.66,
+  "c": 8.53,
+  "k": 160.0,
+  "unit": "до приготовления"
+ },
+ "lettuce": {
+  "name": "Салат листовой",
+  "fdc": 169249,
+  "tags": [],
+  "source": "Lettuce, green leaf, raw",
+  "c": 2.87,
+  "k": 15.0,
+  "p": 1.36,
+  "f": 0.15,
+  "unit": "до приготовления"
+ },
+ "toma": {
+  "name": "Помидор",
+  "fdc": 170457,
+  "tags": [],
+  "source": "Tomatoes, red, ripe, raw, year round average",
+  "c": 3.89,
+  "k": 18.0,
+  "f": 0.2,
+  "p": 0.88,
+  "unit": "до приготовления"
+ },
+ "cuk": {
+  "name": "Огурец",
+  "fdc": 168409,
+  "tags": [],
+  "source": "Cucumber, with peel, raw",
+  "c": 3.63,
+  "k": 15.0,
+  "f": 0.11,
+  "p": 0.65,
+  "unit": "до приготовления"
+ },
+ "pepper": {
+  "name": "Сладкий перец",
+  "fdc": 170108,
+  "tags": [],
+  "source": "Peppers, sweet, red, raw",
+  "k": 26.0,
+  "c": 6.03,
+  "p": 0.99,
+  "f": 0.3,
+  "unit": "до приготовления"
+ },
+ "cabbage": {
+  "name": "Белокочанная капуста",
+  "fdc": 169975,
+  "tags": [],
+  "source": "Cabbage, raw",
+  "f": 0.1,
+  "c": 5.8,
+  "k": 25.0,
+  "p": 1.28,
+  "unit": "до приготовления"
+ },
+ "broc": {
+  "name": "Брокколи",
+  "fdc": 170379,
+  "tags": [],
+  "source": "Broccoli, raw",
+  "c": 6.64,
+  "k": 34.0,
+  "f": 0.37,
+  "p": 2.82,
+  "unit": "до приготовления"
+ },
+ "cauli": {
+  "name": "Цветная капуста",
+  "fdc": 169986,
+  "tags": [],
+  "source": "Cauliflower, raw",
+  "c": 4.97,
+  "k": 25.0,
+  "p": 1.92,
+  "f": 0.28,
+  "unit": "до приготовления"
+ },
+ "spin": {
+  "name": "Шпинат",
+  "fdc": 168462,
+  "tags": [],
+  "source": "Spinach, raw",
+  "p": 2.86,
+  "f": 0.39,
+  "c": 3.63,
+  "k": 23.0,
+  "unit": "до приготовления"
+ },
+ "car": {
+  "name": "Морковь",
+  "fdc": 170393,
+  "tags": [],
+  "source": "Carrots, raw",
+  "p": 0.93,
+  "f": 0.24,
+  "c": 9.58,
+  "k": 41.0,
+  "unit": "до приготовления"
+ },
+ "zuke": {
+  "name": "Кабачок",
+  "fdc": 169291,
+  "tags": [],
+  "source": "Squash, summer, zucchini, includes skin, raw",
+  "f": 0.32,
+  "c": 3.11,
+  "k": 17.0,
+  "p": 1.21,
+  "unit": "до приготовления"
+ },
+ "mush": {
+  "name": "Шампиньоны",
+  "fdc": 169251,
+  "tags": [],
+  "source": "Mushrooms, white, raw",
+  "f": 0.34,
+  "p": 3.09,
+  "c": 3.26,
+  "k": 22.0,
+  "unit": "до приготовления"
+ },
+ "potato": {
+  "name": "Картофель",
+  "fdc": 170026,
+  "tags": [],
+  "source": "Potatoes, flesh and skin, raw",
+  "f": 0.09,
+  "k": 77.0,
+  "p": 2.05,
+  "c": 17.49,
+  "unit": "до приготовления"
+ },
+ "pump": {
+  "name": "Тыква",
+  "fdc": 168448,
+  "tags": [],
+  "source": "Pumpkin, raw",
+  "c": 6.5,
+  "k": 26.0,
+  "f": 0.1,
+  "p": 1.0,
+  "unit": "до приготовления"
+ },
+ "pea": {
+  "name": "Горошек замороженный",
+  "fdc": 170016,
+  "tags": [],
+  "source": "Peas, green, frozen, unprepared (Includes foods for USDA's Food Distribution Program)",
+  "f": 0.4,
+  "c": 13.62,
+  "k": 77.0,
+  "p": 5.22,
+  "unit": "до приготовления"
+ },
+ "corn": {
+  "name": "Кукуруза отварная",
+  "fdc": 168399,
+  "tags": [],
+  "source": "Corn, sweet, yellow, frozen, kernels cut off cob, boiled, drained, without salt",
+  "p": 2.55,
+  "f": 0.67,
+  "c": 19.3,
+  "k": 81.0,
+  "unit": "готовый вес"
+ },
+ "green": {
+  "name": "Стручковая фасоль",
+  "fdc": 169961,
+  "tags": [],
+  "source": "Beans, snap, green, raw",
+  "f": 0.22,
+  "p": 1.83,
+  "c": 6.97,
+  "k": 31.0,
+  "unit": "до приготовления"
+ },
+ "buck": {
+  "name": "Гречка ядрица",
+  "p": 12.6,
+  "f": 3.3,
+  "c": 57.1,
+  "k": 308,
+  "tags": [],
+  "source": "Таблицы И. М. Скурихина, гречневая крупа ядрица",
+  "url": "https://pbprog.ru/tk/pi-58",
+  "unit": "сухой вес"
+ }
+}

@@ -1,0 +1,2926 @@
+[
+ {
+  "id": "press",
+  "name": "Жим ногами сидя",
+  "groups": [
+   "legs",
+   "hips"
+  ],
+  "equipment": "gym",
+  "tags": [
+   "deep",
+   "hip",
+   "knee",
+   "lower",
+   "pressure",
+   "strain"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "heart",
+   "metabolic",
+   "bp",
+   "diast",
+   "back",
+   "knee",
+   "other"
+  ],
+  "tech": "Стопы целиком на платформе. Согните колени до комфортного угла и выжмите платформу, сохраняя таз на спинке.",
+  "reference": "Leg_Press",
+  "art": "seated-leg-press",
+  "pictures": [
+   "307start",
+   "307end"
+  ]
+ },
+ {
+  "id": "extension",
+  "name": "Разгибание ног в тренажёре",
+  "groups": [
+   "legs"
+  ],
+  "equipment": "gym",
+  "tags": [
+   "knee",
+   "lower"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "knee"
+  ],
+  "tech": "Ось колена совпадает с осью рычага. Выпрямите ноги плавно и верните валик под контролем.",
+  "reference": "Leg_Extensions",
+  "art": "leg-extension",
+  "pictures": [
+   "219start",
+   "219end"
+  ]
+ },
+ {
+  "id": "curl",
+  "name": "Сгибание ног сидя",
+  "groups": [
+   "legs"
+  ],
+  "equipment": "gym",
+  "tags": [
+   "deep",
+   "knee",
+   "lower"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "knee"
+  ],
+  "tech": "Настройте валик выше пяток. Потяните его под сиденье, удерживая таз на опоре.",
+  "reference": "Seated_Leg_Curl",
+  "art": "seated-leg-curl",
+  "pictures": [
+   "306start",
+   "306end"
+  ]
+ },
+ {
+  "id": "prone",
+  "name": "Сгибание ног лёжа",
+  "groups": [
+   "legs"
+  ],
+  "equipment": "gym",
+  "tags": [
+   "deep",
+   "knee",
+   "lower",
+   "pressure"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "diast",
+   "knee"
+  ],
+  "tech": "Лягте животом на скамью. Согните ноги, сохраняя бёдра на опоре и поясницу ровной.",
+  "reference": "Lying_Leg_Curls",
+  "art": "leg-curl",
+  "pictures": [
+   "218start",
+   "218end"
+  ]
+ },
+ {
+  "id": "out",
+  "name": "Разведение бёдер в тренажёре",
+  "groups": [
+   "hips"
+  ],
+  "equipment": "gym",
+  "tags": [
+   "deep",
+   "hip",
+   "lower"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "knee"
+  ],
+  "tech": "Прижмите спину к опоре. Разведите колени в пределах свободного движения и плавно сведите.",
+  "reference": "Thigh_Abductor",
+  "art": "hip-abduction-machine",
+  "pictures": [
+   "174start",
+   "174end"
+  ]
+ },
+ {
+  "id": "in",
+  "name": "Сведение бёдер в тренажёре",
+  "groups": [
+   "legs"
+  ],
+  "equipment": "gym",
+  "tags": [
+   "deep",
+   "hip",
+   "lower"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "knee"
+  ],
+  "tech": "Отрегулируйте небольшое раскрытие. Сведите бёдра до касания подушек и медленно разведите.",
+  "reference": "Thigh_Adductor",
+  "art": "hip-adduction-machine",
+  "pictures": [
+   "175start",
+   "175end"
+  ]
+ },
+ {
+  "id": "calf",
+  "name": "Подъём пяток сидя в тренажёре",
+  "groups": [
+   "calf"
+  ],
+  "equipment": "gym",
+  "tags": [
+   "deep",
+   "knee",
+   "legload",
+   "lower"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "knee"
+  ],
+  "tech": "Уприте подушки в бёдра. Приподнимите пятки, сохраняя опору на переднюю часть стопы, затем плавно опустите.",
+  "art": "seated-calf-raise-machine",
+  "pictures": [
+   "300start",
+   "300end"
+  ]
+ },
+ {
+  "id": "row",
+  "name": "Тяга гантелей с опорой грудью",
+  "groups": [
+   "back",
+   "bi",
+   "delts"
+  ],
+  "equipment": "gym",
+  "tags": [
+   "grip",
+   "legload",
+   "shoulder"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "shoulder"
+  ],
+  "tech": "С тренером установите небольшой наклон скамьи. Обопритесь грудью, свободно свесьте руки с гантелями. На выдохе тяните локти к бокам. Не давите животом на скамью. Если опора мешает свободно дышать, пропустите упражнение.",
+  "art": "chest-supported-dumbbell-row",
+  "pictures": [
+   "84start",
+   "84end"
+  ]
+ },
+ {
+  "id": "low",
+  "name": "Тяга нижнего блока узким хватом",
+  "groups": [
+   "back",
+   "bi",
+   "delts"
+  ],
+  "equipment": "gym",
+  "tags": [
+   "grip",
+   "hinge",
+   "legload",
+   "shoulder"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "shoulder",
+   "back"
+  ],
+  "tech": "Сядьте прямо, держите рукоять обеими руками. Подтяните её к низу рёбер без раскачивания.",
+  "reference": "Seated_Cable_Rows",
+  "art": "seated-cable-row",
+  "pictures": [
+   "298start",
+   "298end"
+  ]
+ },
+ {
+  "id": "lat",
+  "name": "Тяга верхнего блока к груди",
+  "groups": [
+   "back",
+   "bi"
+  ],
+  "equipment": "gym",
+  "tags": [
+   "grip",
+   "overhead",
+   "shoulder"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "bp",
+   "shoulder"
+  ],
+  "tech": "Закрепите бёдра под валиками. Опустите локти вниз, направляя рукоять к верхней части груди.",
+  "reference": "Wide-Grip_Lat_Pulldown",
+  "art": "lat-pulldown",
+  "pictures": [
+   "213start",
+   "213end"
+  ]
+ },
+ {
+  "id": "chest",
+  "name": "Жим от груди в тренажёре",
+  "groups": [
+   "chest",
+   "tri",
+   "delts"
+  ],
+  "equipment": "gym",
+  "tags": [
+   "grip",
+   "shoulder"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "shoulder"
+  ],
+  "tech": "Настройте ручки на уровне середины груди. На выдохе выжмите их вперёд и верните до комфортного положения локтей.",
+  "reference": "Leverage_Chest_Press",
+  "art": "chest-press-machine",
+  "pictures": [
+   "83start",
+   "83end"
+  ]
+ },
+ {
+  "id": "fly",
+  "name": "Сведение рук «бабочка»",
+  "groups": [
+   "chest"
+  ],
+  "equipment": "gym",
+  "tags": [
+   "grip",
+   "shoulder"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "shoulder"
+  ],
+  "tech": "Сядьте спиной к спинке. Сведите рукояти перед грудью и верните, сохраняя локти чуть согнутыми.",
+  "reference": "Butterfly",
+  "art": "pec-deck",
+  "pictures": [
+   "255start",
+   "255end"
+  ]
+ },
+ {
+  "id": "ropes",
+  "name": "Разгибание рук с канатом на блоке",
+  "groups": [
+   "tri"
+  ],
+  "equipment": "gym",
+  "tags": [
+   "grip",
+   "legload",
+   "shoulder"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "shoulder"
+  ],
+  "tech": "Локти у боков, кисти держат концы каната. Выпрямите руки вниз и верните до прямого угла в локте.",
+  "reference": "Triceps_Pushdown_-_Rope_Attachment",
+  "art": "tricep-pushdowns",
+  "pictures": [
+   "393start",
+   "393end"
+  ]
+ },
+ {
+  "id": "biceps",
+  "name": "Сгибание рук в тренажёре",
+  "groups": [
+   "bi"
+  ],
+  "equipment": "gym",
+  "tags": [
+   "grip",
+   "seated",
+   "shoulder"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "shoulder"
+  ],
+  "tech": "Уложите верхнюю часть рук на подушку. Поднимите рукояти к плечам и медленно опустите их. Локти остаются на опоре.",
+  "reference": "Machine_Preacher_Curls",
+  "art": "machine-preacher-curl",
+  "pictures": [
+   "230start",
+   "230end"
+  ]
+ },
+ {
+  "id": "hyper",
+  "name": "Гиперэкстензия до линии тела",
+  "groups": [
+   "back",
+   "hips"
+  ],
+  "equipment": "gym",
+  "tags": [
+   "arch",
+   "hinge",
+   "hip",
+   "legload",
+   "pressure",
+   "strain"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "heart",
+   "metabolic",
+   "bp",
+   "diast",
+   "back",
+   "other"
+  ],
+  "tech": "Опора ниже сгиба бедра. Наклонитесь от тазобедренных суставов и вернитесь до прямой линии ног и спины.",
+  "reference": "Hyperextensions_Back_Extensions",
+  "art": "back-extensions",
+  "pictures": [
+   "12start",
+   "12end"
+  ]
+ },
+ {
+  "id": "bench",
+  "name": "Короткое скручивание на скамье",
+  "groups": [
+   "abs"
+  ],
+  "equipment": "gym",
+  "tags": [
+   "curl",
+   "deep",
+   "knee",
+   "pressure"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "diast",
+   "back",
+   "knee"
+  ],
+  "tech": "Лягте на ровную скамью, согните ноги. С выдохом слегка поднимите лопатки. Шея расслаблена.",
+  "reference": "Crunches",
+  "art": "crunches",
+  "pictures": [
+   "99start",
+   "99end"
+  ],
+  "caption": "Движение показано на полу. Для этого варианта используйте ровную скамью."
+ },
+ {
+  "id": "seated",
+  "name": "Жим гантелей сидя",
+  "groups": [
+   "delts",
+   "tri"
+  ],
+  "equipment": "gym",
+  "tags": [
+   "axial",
+   "grip",
+   "legload",
+   "overhead",
+   "pressure",
+   "shoulder",
+   "strain"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "heart",
+   "metabolic",
+   "bp",
+   "diast",
+   "shoulder",
+   "back",
+   "other"
+  ],
+  "tech": "Сядьте с опорой спины. Держите гантели у плеч, ладони вперёд. Выжмите их вверх без прогиба.",
+  "art": "dumbbell-shoulder-press",
+  "pictures": [
+   "134start",
+   "134end"
+  ]
+ },
+ {
+  "id": "raise",
+  "name": "Подъём ног на горизонтальной скамье",
+  "groups": [
+   "abs"
+  ],
+  "equipment": "gym",
+  "tags": [
+   "advanced",
+   "hip",
+   "lever",
+   "pressure",
+   "strain"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "heart",
+   "metabolic",
+   "bp",
+   "diast",
+   "back",
+   "other"
+  ],
+  "tech": "Прижмите таз к скамье. Поднимайте слегка согнутые ноги только пока поясница сохраняет опору.",
+  "reference": "Flat_Bench_Lying_Leg_Raise",
+  "art": "leg-raises",
+  "pictures": [
+   "223start",
+   "223end"
+  ]
+ },
+ {
+  "id": "anti",
+  "name": "Удержание троса у груди",
+  "groups": [
+   "abs"
+  ],
+  "equipment": "gym",
+  "tags": [
+   "each",
+   "grip",
+   "legload",
+   "pressure",
+   "shoulder",
+   "static"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "heart",
+   "bp",
+   "diast",
+   "shoulder"
+  ],
+  "tech": "Встаньте боком к блоку. Держите рукоять у груди, сохраняйте корпус прямо и дышите свободно. Повернитесь к блоку другой стороной.",
+  "art": "pallof-press",
+  "pictures": [
+   "254start"
+  ],
+  "caption": "Держите рукоять у груди."
+ },
+ {
+  "id": "reverse",
+  "name": "Разведение рук в обратной «бабочке»",
+  "groups": [
+   "delts",
+   "back"
+  ],
+  "equipment": "gym",
+  "tags": [
+   "grip",
+   "shoulder"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "shoulder"
+  ],
+  "tech": "Обопритесь грудью. Слегка согните локти и разведите рукояти в стороны до линии плеч.",
+  "reference": "Reverse_Machine_Flyes",
+  "art": "reverse-pec-deck",
+  "pictures": [
+   "287start",
+   "287end"
+  ]
+ },
+ {
+  "id": "squat",
+  "name": "Приседание до высокой опоры",
+  "groups": [
+   "legs",
+   "hips"
+  ],
+  "equipment": "home",
+  "tags": [
+   "deep",
+   "hip",
+   "knee",
+   "legload",
+   "lower"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "knee"
+  ],
+  "tech": "Отведите таз назад, легко коснитесь высокой устойчивой опоры и встаньте. Прижимайте пятки к полу. Колени смотрят в ту же сторону, что носки.",
+  "art": "box-squat",
+  "pictures": [
+   "57start",
+   "57end"
+  ]
+ },
+ {
+  "id": "bridge",
+  "name": "Ягодичный мост",
+  "groups": [
+   "hips",
+   "legs"
+  ],
+  "equipment": "home",
+  "tags": [
+   "arch",
+   "deep",
+   "floor",
+   "hip",
+   "knee",
+   "lower"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "diast",
+   "back",
+   "knee"
+  ],
+  "tech": "Лягте на спину и согните ноги. На выдохе немного поднимите таз, сохраняя поясницу ровной.",
+  "reference": "Butt_Lift_Bridge",
+  "art": "glute-bridge",
+  "pictures": [
+   "157start",
+   "157end"
+  ]
+ },
+ {
+  "id": "wall",
+  "name": "Отжимание от стены",
+  "groups": [
+   "chest",
+   "delts",
+   "tri"
+  ],
+  "equipment": "home",
+  "tags": [
+   "armsupport",
+   "legload",
+   "shoulder"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "shoulder"
+  ],
+  "tech": "Ладони на стене на уровне груди. Согните локти и приблизьтесь к стене всем телом, затем оттолкнитесь.",
+  "art": "wall-push-up",
+  "pictures": [
+   "401start",
+   "401end"
+  ]
+ },
+ {
+  "id": "w",
+  "name": "Сведение лопаток сидя",
+  "groups": [
+   "back",
+   "delts"
+  ],
+  "equipment": "home",
+  "tags": [
+   "seated",
+   "shoulder"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "shoulder"
+  ],
+  "tech": "Для этого варианта сядьте ровно. Слегка отведите плечи назад и мягко сведите лопатки. Затем расслабьтесь. На картинке движение показано со спины стоя.",
+  "art": "shoulder-blade-squeezes",
+  "pictures": [
+   "310start",
+   "310end"
+  ],
+  "caption": "Смотрите на движение плеч. Ваш вариант выполняется сидя."
+ },
+ {
+  "id": "heel",
+  "name": "Скольжение пяткой по полу",
+  "groups": [
+   "abs"
+  ],
+  "equipment": "home",
+  "tags": [
+   "deep",
+   "each",
+   "floor",
+   "hip",
+   "knee",
+   "lower"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "knee"
+  ],
+  "tech": "Лягте на спину и согните ноги. На выдохе медленно скользите одной пяткой от себя по полу, затем верните её. Таз оставьте на полу. Чередуйте стороны.",
+  "art": "glute-bridge",
+  "pictures": [
+   "157start"
+  ],
+  "caption": "Лягте так. Пяткой скользите по полу."
+ },
+ {
+  "id": "breath",
+  "name": "Спокойный выдох с мягким напряжением живота",
+  "groups": [
+   "abs"
+  ],
+  "equipment": "home",
+  "tags": [
+   "gentle",
+   "seated"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin"
+  ],
+  "tech": "Сядьте с опорой спины. На спокойном выдохе слегка напрягите низ живота, на вдохе отпустите. Не втягивайте живот с усилием и не задерживайте дыхание.",
+  "art": "seated-knee-extension",
+  "pictures": [
+   "304start"
+  ],
+  "caption": "Так сядьте перед упражнением."
+ },
+ {
+  "id": "elbow",
+  "name": "Сгибание рук с лёгким рюкзаком",
+  "groups": [
+   "bi"
+  ],
+  "equipment": "home",
+  "tags": [
+   "axial",
+   "grip",
+   "legload",
+   "shoulder"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "bp",
+   "shoulder",
+   "back"
+  ],
+  "tech": "Возьмите лёгкий рюкзак обеими руками. Прижмите локти к бокам и поднимите его к груди. Корпус остаётся ровным. Если рюкзака нет, выберите замену.",
+  "art": "backpack-biceps-curl",
+  "pictures": [
+   "13start",
+   "13end"
+  ]
+ },
+ {
+  "id": "elbow2",
+  "name": "Разгибание рук с упором в рычаги",
+  "groups": [
+   "tri",
+   "chest"
+  ],
+  "equipment": "gym",
+  "tags": [
+   "grip",
+   "pressure",
+   "shoulder",
+   "strain"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "heart",
+   "metabolic",
+   "bp",
+   "diast",
+   "shoulder",
+   "back",
+   "other"
+  ],
+  "tech": "Сядьте, прижмите спину и направьте локти назад. Опустите рукояти, затем плавно согните руки. Не поднимайте плечи к ушам.",
+  "art": "seated-dip-machine",
+  "pictures": [
+   "301start",
+   "301end"
+  ]
+ },
+ {
+  "id": "calfh",
+  "name": "Подъём пяток стоя",
+  "groups": [
+   "calf"
+  ],
+  "equipment": "home",
+  "tags": [
+   "legload",
+   "lower"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin"
+  ],
+  "tech": "Встаньте на ровный пол. Придерживайтесь за опору для равновесия и медленно поднимите пятки, затем опустите. Начните без ступени.",
+  "art": "calf-raises",
+  "pictures": [
+   "80start",
+   "80end"
+  ]
+ },
+ {
+  "id": "calfs",
+  "name": "Подъём пяток сидя без веса",
+  "groups": [
+   "calf"
+  ],
+  "equipment": "home",
+  "tags": [
+   "lower"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin"
+  ],
+  "tech": "Сядьте на устойчивую опору. Оставьте носки на полу и поднимите пятки. Плавно опустите их обратно.",
+  "art": "seated-knee-extension",
+  "pictures": [
+   "304start"
+  ],
+  "caption": "Поставьте ноги так. Поднимайте только пятки."
+ },
+ {
+  "id": "deadbug",
+  "name": "Поочерёдное опускание руки и ноги",
+  "groups": [
+   "abs"
+  ],
+  "equipment": "home",
+  "tags": [
+   "deep",
+   "each",
+   "floor",
+   "hip",
+   "knee",
+   "lever",
+   "overhead",
+   "pressure",
+   "shoulder"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "bp",
+   "diast",
+   "shoulder",
+   "back",
+   "knee"
+  ],
+  "tech": "Лёжа согните ноги, вытяните руки вверх. Уводите противоположные руку и ногу, пока спина остаётся на опоре.",
+  "reference": "Dead_Bug",
+  "art": "dead-bug",
+  "pictures": [
+   "101start",
+   "101end"
+  ]
+ },
+ {
+  "id": "crunch",
+  "name": "Короткое скручивание на коврике",
+  "groups": [
+   "abs"
+  ],
+  "equipment": "home",
+  "tags": [
+   "curl",
+   "floor",
+   "pressure"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "diast",
+   "back"
+  ],
+  "tech": "Лягте на спину, стопы на полу. С выдохом слегка поднимите плечи, затем опуститесь. Подбородок не прижимайте.",
+  "reference": "Crunches",
+  "art": "crunches",
+  "pictures": [
+   "99start",
+   "99end"
+  ]
+ },
+ {
+  "id": "sidehip",
+  "name": "Отведение ноги лёжа на боку",
+  "groups": [
+   "hips"
+  ],
+  "equipment": "home",
+  "tags": [
+   "each",
+   "floor",
+   "hip",
+   "lower"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin"
+  ],
+  "tech": "Лягте на бок, голову уложите на опору. Поднимите прямую верхнюю ногу на небольшую высоту и медленно опустите.",
+  "reference": "Side_Leg_Raises",
+  "art": "side-lying-leg-raise",
+  "pictures": [
+   "314start",
+   "314end"
+  ]
+ },
+ {
+  "id": "curlstand",
+  "name": "Сгибание голени стоя у опоры",
+  "groups": [
+   "legs"
+  ],
+  "equipment": "home",
+  "tags": [
+   "deep",
+   "each",
+   "knee",
+   "legload",
+   "lower",
+   "single"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "knee"
+  ],
+  "tech": "Стоя у опоры, согните одну ногу и направьте пятку назад. Бёдра рядом. Смените ногу.",
+  "art": "standing-hamstring-curl",
+  "pictures": [
+   "357start",
+   "357end"
+  ]
+ },
+ {
+  "id": "drow",
+  "name": "Тяга гантели одной рукой",
+  "groups": [
+   "back",
+   "bi",
+   "delts"
+  ],
+  "equipment": "db",
+  "tags": [
+   "armsupport",
+   "axial",
+   "deep",
+   "each",
+   "grip",
+   "hinge",
+   "knee",
+   "kneel",
+   "legload",
+   "shoulder"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "bp",
+   "shoulder",
+   "back",
+   "knee"
+  ],
+  "tech": "Обопритесь ладонью и коленом о прочную опору. Подтяните гантель к тазу и плавно опустите. Смените сторону.",
+  "art": "dumbbell-row",
+  "pictures": [
+   "132start",
+   "132end"
+  ]
+ },
+ {
+  "id": "floor",
+  "name": "Жим гантелей лёжа на полу",
+  "groups": [
+   "chest",
+   "tri",
+   "delts"
+  ],
+  "equipment": "db",
+  "tags": [
+   "floor",
+   "grip",
+   "shoulder"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "shoulder"
+  ],
+  "tech": "Лягте на спину, стопы на полу. Выжмите гантели над грудью и мягко верните плечи на пол.",
+  "reference": "Dumbbell_Floor_Press",
+  "art": "dumbbell-floor-press",
+  "pictures": [
+   "120end",
+   "120start"
+  ]
+ },
+ {
+  "id": "dside",
+  "name": "Подъём гантелей в стороны стоя",
+  "groups": [
+   "delts"
+  ],
+  "equipment": "db",
+  "tags": [
+   "axial",
+   "grip",
+   "legload",
+   "shoulder"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "bp",
+   "shoulder",
+   "back"
+  ],
+  "tech": "Встаньте ровно. Разведите гантели чуть ниже уровня плеч, локти немного согнуты. Верните руки к бёдрам.",
+  "art": "lateral-raises",
+  "pictures": [
+   "216start",
+   "216end"
+  ]
+ },
+ {
+  "id": "goblet",
+  "name": "Приседание с гантелью у груди",
+  "groups": [
+   "legs",
+   "hips"
+  ],
+  "equipment": "db",
+  "tags": [
+   "advanced",
+   "axial",
+   "deep",
+   "grip",
+   "hip",
+   "knee",
+   "legload",
+   "lower",
+   "pressure",
+   "shoulder",
+   "strain"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "heart",
+   "metabolic",
+   "bp",
+   "diast",
+   "shoulder",
+   "back",
+   "knee",
+   "other"
+  ],
+  "tech": "Держите лёгкую гантель у груди. Сядьте в комфортную глубину и поднимитесь с опорой на всю стопу.",
+  "reference": "Dumbbell_Squat",
+  "art": "goblet-squat",
+  "pictures": [
+   "161start",
+   "161end"
+  ]
+ },
+ {
+  "id": "dcurl",
+  "name": "Сгибание руки сидя с опорой о бедро",
+  "groups": [
+   "bi"
+  ],
+  "equipment": "db",
+  "tags": [
+   "each",
+   "grip",
+   "hinge",
+   "seated",
+   "shoulder"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "shoulder",
+   "back"
+  ],
+  "tech": "Упритесь локтем во внутреннюю сторону бедра. Плавно приблизьте гантель к плечу и опустите. Смените руку.",
+  "reference": "Concentration_Curls",
+  "art": "concentration-curl",
+  "pictures": [
+   "93start",
+   "93end"
+  ]
+ },
+ {
+  "id": "dcalf",
+  "name": "Подъём пяток сидя с гантелями",
+  "groups": [
+   "calf"
+  ],
+  "equipment": "db",
+  "tags": [
+   "deep",
+   "grip",
+   "knee",
+   "legload",
+   "lower",
+   "shoulder"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "shoulder",
+   "knee"
+  ],
+  "tech": "Положите лёгкие гантели на бёдра чуть выше коленей, придерживайте руками. Поднимите обе пятки и медленно опустите их на пол.",
+  "art": "seated-calf-raise",
+  "pictures": [
+   "299start",
+   "299end"
+  ]
+ },
+ {
+  "id": "dhip",
+  "name": "Подъём таза с опорой о скамью",
+  "groups": [
+   "hips",
+   "legs"
+  ],
+  "equipment": "db",
+  "tags": [
+   "advanced",
+   "arch",
+   "deep",
+   "grip",
+   "hip",
+   "knee",
+   "legload",
+   "lower",
+   "pressure",
+   "shoulder",
+   "strain"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "heart",
+   "metabolic",
+   "bp",
+   "diast",
+   "shoulder",
+   "back",
+   "knee",
+   "other"
+  ],
+  "tech": "Упритесь лопатками в устойчивую скамью, придерживайте гантель на тазу через мягкую подкладку. На выдохе поднимите таз до прямой линии корпуса.",
+  "art": "dumbbell-hip-thrust",
+  "pictures": [
+   "123start",
+   "123end"
+  ]
+ },
+ {
+  "id": "tridb",
+  "name": "Разгибание руки с гантелью в наклоне",
+  "groups": [
+   "tri"
+  ],
+  "equipment": "db",
+  "tags": [
+   "armsupport",
+   "axial",
+   "deep",
+   "each",
+   "grip",
+   "hinge",
+   "knee",
+   "kneel",
+   "legload",
+   "shoulder"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "bp",
+   "shoulder",
+   "back",
+   "knee"
+  ],
+  "tech": "Обопритесь свободной рукой и коленом о прочную скамью. Держите локоть у корпуса и плавно разогните руку назад. Смените сторону.",
+  "art": "dumbbell-kickback",
+  "pictures": [
+   "124start",
+   "124end"
+  ]
+ },
+ {
+  "id": "walk",
+  "name": "Ходьба на месте",
+  "groups": [
+   "cardio"
+  ],
+  "equipment": "home",
+  "tags": [
+   "hip",
+   "knee",
+   "legload"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "knee"
+  ],
+  "tech": "Переносите вес плавно, дышите свободно. Держите темп, при котором можно говорить полными фразами.",
+  "art": "marching-in-place",
+  "pictures": [
+   "234start",
+   "234end"
+  ]
+ },
+ {
+  "id": "bike",
+  "name": "Велотренажёр",
+  "groups": [
+   "cardio"
+  ],
+  "equipment": "gym",
+  "tags": [
+   "deep",
+   "hip",
+   "knee",
+   "legload",
+   "pedal"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "knee"
+  ],
+  "tech": "Отрегулируйте высоту сиденья, чтобы внизу колено оставалось чуть согнутым. Крутите педали в ровном ритме.",
+  "reference": "Bicycling_Stationary",
+  "art": "stationary-bike",
+  "pictures": [
+   "364hold"
+  ]
+ },
+ {
+  "id": "tread",
+  "name": "Ходьба на дорожке",
+  "groups": [
+   "cardio"
+  ],
+  "equipment": "gym",
+  "tags": [
+   "hip",
+   "knee",
+   "legload"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "knee"
+  ],
+  "tech": "Начните с медленного шага без уклона. Закрепите страховочный ключ. Идите в темпе, при котором можете говорить без одышки.",
+  "art": "treadmill-incline-walk",
+  "pictures": [
+   "391hold"
+  ]
+ },
+ {
+  "id": "extendhome",
+  "name": "Разгибание колена сидя без веса",
+  "groups": [
+   "legs"
+  ],
+  "equipment": "home",
+  "tags": [
+   "deep",
+   "each",
+   "knee",
+   "lower"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "knee"
+  ],
+  "tech": "Сядьте устойчиво, не отрывая бедро от опоры. Плавно выпрямите ногу, затем согните её без рывка.",
+  "art": "seated-knee-extension",
+  "pictures": [
+   "304start",
+   "304end"
+  ]
+ },
+ {
+  "id": "clamshell",
+  "name": "Разведение согнутых коленей на боку",
+  "groups": [
+   "hips"
+  ],
+  "equipment": "home",
+  "tags": [
+   "deep",
+   "each",
+   "floor",
+   "hip",
+   "knee",
+   "lower"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "knee"
+  ],
+  "tech": "Лягте на бок, согнув ноги. Оставьте стопы вместе и приподнимите верхнее колено, не разворачивая таз назад.",
+  "art": "clamshells",
+  "pictures": [
+   "88start",
+   "88end"
+  ]
+ },
+ {
+  "id": "stepup",
+  "name": "Подъём на низкую ступень",
+  "groups": [
+   "legs",
+   "hips"
+  ],
+  "equipment": "home",
+  "tags": [
+   "deep",
+   "each",
+   "hip",
+   "knee",
+   "legload",
+   "lower",
+   "single"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "knee"
+  ],
+  "tech": "Поставьте на устойчивую ступень всю стопу. Поднимитесь без толчка второй ногой и плавно спуститесь. Рядом нужна опора.",
+  "art": "step-ups",
+  "pictures": [
+   "367start",
+   "367end"
+  ]
+ },
+ {
+  "id": "lunge",
+  "name": "Выпад назад с опорой",
+  "groups": [
+   "legs",
+   "hips"
+  ],
+  "equipment": "home",
+  "tags": [
+   "deep",
+   "each",
+   "grip",
+   "hip",
+   "knee",
+   "legload",
+   "lower",
+   "single"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "knee"
+  ],
+  "tech": "Держитесь за неподвижную опору. Шагните назад и слегка согните оба колена. Вернитесь за счёт передней ноги.",
+  "art": "reverse-lunge",
+  "pictures": [
+   "285start",
+   "285end"
+  ]
+ },
+ {
+  "id": "donkey",
+  "name": "Разгибание бедра на четвереньках",
+  "groups": [
+   "hips"
+  ],
+  "equipment": "home",
+  "tags": [
+   "armsupport",
+   "deep",
+   "each",
+   "floor",
+   "hip",
+   "knee",
+   "kneel",
+   "lower",
+   "pressure",
+   "shoulder"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "diast",
+   "shoulder",
+   "knee"
+  ],
+  "tech": "Кисти под плечами, колени под тазом. Поднимите согнутую ногу назад, пока таз остаётся ровным. Сохраняйте поясницу спокойной.",
+  "reference": "Glute_Kickback",
+  "art": "donkey-kicks",
+  "pictures": [
+   "111start",
+   "111end"
+  ]
+ },
+ {
+  "id": "bridge1",
+  "name": "Ягодичный мост на одной ноге",
+  "groups": [
+   "hips",
+   "legs"
+  ],
+  "equipment": "home",
+  "tags": [
+   "advanced",
+   "arch",
+   "deep",
+   "each",
+   "floor",
+   "hip",
+   "knee",
+   "lower",
+   "pressure",
+   "single",
+   "strain"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "heart",
+   "metabolic",
+   "bp",
+   "diast",
+   "back",
+   "knee",
+   "other"
+  ],
+  "tech": "Одну стопу оставьте на полу, другую слегка приподнимите. Поднимите таз без прогиба и перекоса, затем медленно опустите.",
+  "art": "single-leg-glute-bridge",
+  "pictures": [
+   "322start",
+   "322end"
+  ]
+ },
+ {
+  "id": "sidewalk",
+  "name": "Отведение ноги в сторону стоя",
+  "groups": [
+   "hips"
+  ],
+  "equipment": "home",
+  "tags": [
+   "each",
+   "hip",
+   "knee",
+   "legload",
+   "lower",
+   "single"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "knee"
+  ],
+  "tech": "Придерживайтесь за устойчивую опору при необходимости. Приподнимите ногу в сторону и верните, сохраняя корпус вертикально.",
+  "art": "standing-hip-abduction",
+  "pictures": [
+   "359start",
+   "359end"
+  ]
+ },
+ {
+  "id": "oneleg",
+  "name": "Подъём на носок одной ноги у опоры",
+  "groups": [
+   "calf"
+  ],
+  "equipment": "home",
+  "tags": [
+   "each",
+   "grip",
+   "legload",
+   "lower",
+   "single"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "knee"
+  ],
+  "tech": "Держитесь за опору и перенесите вес на одну стопу. Поднимитесь на носок и плавно опустите пятку на пол.",
+  "art": "single-leg-calf-raise",
+  "pictures": [
+   "321start",
+   "321end"
+  ]
+ },
+ {
+  "id": "push",
+  "name": "Отжимание от пола",
+  "groups": [
+   "chest",
+   "tri",
+   "delts"
+  ],
+  "equipment": "home",
+  "tags": [
+   "advanced",
+   "armsupport",
+   "floor",
+   "legload",
+   "pressure",
+   "shoulder",
+   "strain"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "heart",
+   "metabolic",
+   "bp",
+   "diast",
+   "shoulder",
+   "back",
+   "other"
+  ],
+  "tech": "Соберите корпус в прямую линию. Согните локти, направляя их немного назад, затем оттолкнитесь ладонями без провисания таза.",
+  "reference": "Pushups",
+  "art": "push-up",
+  "pictures": [
+   "276start",
+   "276end"
+  ]
+ },
+ {
+  "id": "incpush",
+  "name": "Отжимание от высокой опоры",
+  "groups": [
+   "chest",
+   "tri",
+   "delts"
+  ],
+  "equipment": "home",
+  "tags": [
+   "armsupport",
+   "legload",
+   "pressure",
+   "shoulder"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "diast",
+   "shoulder"
+  ],
+  "tech": "Поставьте ладони на устойчивую столешницу. Приблизьте грудь к краю, удерживая прямую линию от головы до пяток. Вернитесь на выдохе.",
+  "reference": "Incline_Push-Up",
+  "art": "incline-push-up",
+  "pictures": [
+   "186start",
+   "186end"
+  ]
+ },
+ {
+  "id": "narrow",
+  "name": "Отжимание узким хватом от опоры",
+  "groups": [
+   "tri",
+   "chest"
+  ],
+  "equipment": "home",
+  "tags": [
+   "armsupport",
+   "legload",
+   "pressure",
+   "shoulder"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "diast",
+   "shoulder"
+  ],
+  "tech": "Ладони на устойчивой высокой опоре на ширине плеч. Направляйте локти вдоль корпуса, плавно согните и разогните руки.",
+  "art": "incline-push-up",
+  "pictures": [
+   "186start",
+   "186end"
+  ]
+ },
+ {
+  "id": "bird",
+  "name": "Разноимённое вытяжение на четвереньках",
+  "groups": [
+   "back",
+   "hips",
+   "abs"
+  ],
+  "equipment": "home",
+  "tags": [
+   "armsupport",
+   "deep",
+   "each",
+   "floor",
+   "hip",
+   "knee",
+   "kneel",
+   "lever",
+   "overhead",
+   "pressure",
+   "shoulder"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "bp",
+   "diast",
+   "shoulder",
+   "back",
+   "knee"
+  ],
+  "tech": "Из положения на четвереньках вытяните противоположные руку и ногу. Не разворачивайте таз. Спокойно верните опоры.",
+  "art": "bird-dog",
+  "pictures": [
+   "52start",
+   "52end"
+  ]
+ },
+ {
+  "id": "plank",
+  "name": "Планка на предплечьях",
+  "groups": [
+   "abs"
+  ],
+  "equipment": "home",
+  "tags": [
+   "advanced",
+   "armsupport",
+   "floor",
+   "legload",
+   "pressure",
+   "shoulder",
+   "static",
+   "strain"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "heart",
+   "metabolic",
+   "bp",
+   "diast",
+   "shoulder",
+   "back",
+   "other"
+  ],
+  "tech": "Локти под плечами. Сохраняйте прямую линию корпуса и свободное дыхание. Закончите до того, как поясница начнёт провисать.",
+  "reference": "Plank",
+  "art": "plank",
+  "pictures": [
+   "261hold"
+  ]
+ },
+ {
+  "id": "sideplank",
+  "name": "Боковая планка на согнутых коленях",
+  "groups": [
+   "abs",
+   "hips"
+  ],
+  "equipment": "home",
+  "tags": [
+   "advanced",
+   "armsupport",
+   "each",
+   "floor",
+   "hip",
+   "knee",
+   "kneel",
+   "pressure",
+   "shoulder",
+   "static",
+   "strain"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "heart",
+   "metabolic",
+   "bp",
+   "diast",
+   "shoulder",
+   "back",
+   "knee",
+   "other"
+  ],
+  "tech": "Лягте на бок и обопритесь на предплечье и согнутые колени. Поднимите таз до прямой линии от плеч до колен. Свободно дышите.",
+  "art": "knee-side-plank",
+  "pictures": [
+   "205hold"
+  ]
+ },
+ {
+  "id": "sidelying",
+  "name": "Круги прямыми руками стоя",
+  "groups": [
+   "delts"
+  ],
+  "equipment": "home",
+  "tags": [
+   "each",
+   "legload",
+   "overhead",
+   "reach",
+   "shoulder"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "bp",
+   "shoulder"
+  ],
+  "tech": "Поставьте стопы на ширину таза, разведите руки. Выполняйте небольшие круги в удобном диапазоне. Смените направление.",
+  "art": "arm-circles",
+  "pictures": [
+   "7start",
+   "7end"
+  ]
+ },
+ {
+  "id": "wallslide",
+  "name": "Скольжение предплечьями по стене",
+  "groups": [
+   "delts",
+   "back"
+  ],
+  "equipment": "home",
+  "tags": [
+   "armsupport",
+   "legload",
+   "overhead",
+   "reach",
+   "shoulder"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "bp",
+   "shoulder"
+  ],
+  "tech": "Встаньте лицом к стене. Плавно сдвиньте предплечья вверх по стене, удерживая рёбра над тазом. Остановитесь в удобной точке.",
+  "art": "wall-slides",
+  "pictures": [
+   "403start",
+   "403end"
+  ]
+ },
+ {
+  "id": "pullback",
+  "name": "Отведение локтей назад стоя",
+  "groups": [
+   "back",
+   "delts"
+  ],
+  "equipment": "home",
+  "tags": [
+   "legload",
+   "shoulder"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "shoulder"
+  ],
+  "tech": "Встаньте, слегка согните руки и сдвиньте локти назад. Не прогибайте поясницу и не поднимайте плечи. Вернитесь в исходное положение.",
+  "art": "shoulder-blade-squeezes",
+  "pictures": [
+   "310start",
+   "310end"
+  ]
+ },
+ {
+  "id": "abside",
+  "name": "Боковое скручивание на коврике",
+  "groups": [
+   "abs"
+  ],
+  "equipment": "home",
+  "tags": [
+   "advanced",
+   "curl",
+   "each",
+   "floor",
+   "pressure",
+   "twist"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "diast",
+   "back"
+  ],
+  "tech": "Лёжа с согнутыми ногами слегка приподнимите одну лопатку к противоположному колену. Вернитесь без рывка и тяги за голову.",
+  "art": "oblique-crunch",
+  "pictures": [
+   "247start",
+   "247end"
+  ]
+ },
+ {
+  "id": "dbrev",
+  "name": "Обратный выпад с гантелями",
+  "groups": [
+   "legs",
+   "hips"
+  ],
+  "equipment": "db",
+  "tags": [
+   "advanced",
+   "axial",
+   "deep",
+   "each",
+   "grip",
+   "hip",
+   "knee",
+   "legload",
+   "lower",
+   "pressure",
+   "shoulder",
+   "single",
+   "strain"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "heart",
+   "metabolic",
+   "bp",
+   "diast",
+   "shoulder",
+   "back",
+   "knee",
+   "other"
+  ],
+  "tech": "Удерживайте гантели вдоль корпуса. Сделайте шаг назад, согните оба колена. Оттолкнитесь всей передней стопой, возвращаясь на место.",
+  "art": "dumbbell-reverse-lunge",
+  "pictures": [
+   "129start",
+   "129end"
+  ]
+ },
+ {
+  "id": "dhinge",
+  "name": "Румынская тяга с гантелями",
+  "groups": [
+   "hips",
+   "legs",
+   "back"
+  ],
+  "equipment": "db",
+  "tags": [
+   "advanced",
+   "axial",
+   "grip",
+   "hinge",
+   "hip",
+   "knee",
+   "legload",
+   "lower",
+   "pressure",
+   "shoulder",
+   "strain"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "heart",
+   "metabolic",
+   "bp",
+   "diast",
+   "shoulder",
+   "back",
+   "knee",
+   "other"
+  ],
+  "tech": "Слегка согните колени. Отводите таз назад, ведите гантели близко к бёдрам. Остановите наклон до округления спины и выпрямитесь.",
+  "art": "dumbbell-romanian-deadlift",
+  "pictures": [
+   "131start",
+   "131end"
+  ]
+ },
+ {
+  "id": "dbcalf",
+  "name": "Подъём на носки стоя с гантелями",
+  "groups": [
+   "calf"
+  ],
+  "equipment": "db",
+  "tags": [
+   "axial",
+   "grip",
+   "legload",
+   "lower",
+   "shoulder"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "bp",
+   "shoulder",
+   "back"
+  ],
+  "tech": "Стопы параллельны, гантели вдоль тела. Поднимите пятки без раскачивания, затем опуститесь на всю стопу.",
+  "art": "dumbbell-calf-raise",
+  "pictures": [
+   "116start",
+   "116end"
+  ]
+ },
+ {
+  "id": "dhammer",
+  "name": "Молотковое сгибание рук по очереди",
+  "groups": [
+   "bi"
+  ],
+  "equipment": "db",
+  "tags": [
+   "axial",
+   "each",
+   "grip",
+   "legload",
+   "shoulder"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "bp",
+   "shoulder",
+   "back"
+  ],
+  "tech": "Держите гантели ладонями друг к другу. Поднимайте их по одной к плечу, не меняя положения локтя и не раскачиваясь.",
+  "reference": "Alternate_Hammer_Curl",
+  "art": "hammer-curls",
+  "pictures": [
+   "164start",
+   "164end"
+  ]
+ },
+ {
+  "id": "supcurl",
+  "name": "Сгибание обеих рук с разворотом кистей",
+  "groups": [
+   "bi"
+  ],
+  "equipment": "db",
+  "tags": [
+   "grip",
+   "seated",
+   "shoulder"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "shoulder"
+  ],
+  "tech": "Сядьте ровно, гантели у бёдер. При сгибании рук постепенно поверните ладони к плечам. На опускании верните кисти в нейтральное положение.",
+  "art": "seated-dumbbell-curl",
+  "pictures": [
+   "302start",
+   "302end"
+  ]
+ },
+ {
+  "id": "trione",
+  "name": "Разгибание рук с гантелью над головой",
+  "groups": [
+   "tri"
+  ],
+  "equipment": "db",
+  "tags": [
+   "advanced",
+   "axial",
+   "grip",
+   "legload",
+   "overhead",
+   "reach",
+   "shoulder"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "bp",
+   "shoulder",
+   "back"
+  ],
+  "tech": "Встаньте прямо, держите лёгкую гантель двумя руками. Плавно согните локти и разогните руки вверх, не прогибая спину.",
+  "art": "overhead-triceps-extension",
+  "pictures": [
+   "252start",
+   "252end"
+  ]
+ },
+ {
+  "id": "scapraise",
+  "name": "Подъём гантелей по диагонали",
+  "groups": [
+   "delts"
+  ],
+  "equipment": "db",
+  "tags": [
+   "axial",
+   "grip",
+   "legload",
+   "reach",
+   "shoulder"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "bp",
+   "shoulder",
+   "back"
+  ],
+  "tech": "Направьте большие пальцы вверх. Поднимите гантели по диагонали чуть впереди туловища до комфортной высоты ниже плеч. Опустите плавно.",
+  "reference": "Dumbbell_Scaption",
+  "art": "dumbbell-scaption",
+  "pictures": [
+   "133start",
+   "133end"
+  ]
+ },
+ {
+  "id": "dbshoulder",
+  "name": "Жим одной гантели вверх стоя",
+  "groups": [
+   "delts",
+   "tri"
+  ],
+  "equipment": "db",
+  "tags": [
+   "advanced",
+   "axial",
+   "each",
+   "grip",
+   "legload",
+   "overhead",
+   "pressure",
+   "shoulder",
+   "strain"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "heart",
+   "metabolic",
+   "bp",
+   "diast",
+   "shoulder",
+   "back",
+   "other"
+  ],
+  "tech": "Возьмите лёгкую гантель в одну руку. Выжмите её вверх, сохраняя туловище вертикальным. Плавно верните к плечу. Смените сторону.",
+  "art": "single-arm-overhead-press",
+  "pictures": [
+   "320start",
+   "320end"
+  ]
+ },
+ {
+  "id": "dbfly",
+  "name": "Разведение гантелей на скамье",
+  "groups": [
+   "chest"
+  ],
+  "equipment": "gym",
+  "tags": [
+   "advanced",
+   "grip",
+   "reach",
+   "shoulder"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "shoulder"
+  ],
+  "tech": "Лягте на ровную скамью. На вдохе слегка согните локти, медленно разведите руки до линии корпуса и плавно сведите их над грудью.",
+  "art": "dumbbell-fly",
+  "pictures": [
+   "121end",
+   "121start"
+  ]
+ },
+ {
+  "id": "dbback",
+  "name": "Разведение гантелей в наклоне стоя",
+  "groups": [
+   "delts",
+   "back"
+  ],
+  "equipment": "db",
+  "tags": [
+   "advanced",
+   "axial",
+   "grip",
+   "hinge",
+   "legload",
+   "pressure",
+   "shoulder"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "bp",
+   "diast",
+   "shoulder",
+   "back"
+  ],
+  "tech": "Наклонитесь, отводя таз назад. Поднимайте руки плавно без рывка. Сохраняйте спину ровной и смотрите в пол.",
+  "art": "rear-delt-fly",
+  "pictures": [
+   "278start",
+   "278end"
+  ]
+ },
+ {
+  "id": "dstandingrow",
+  "name": "Тяга верхнего блока обратным хватом",
+  "groups": [
+   "back",
+   "bi"
+  ],
+  "equipment": "gym",
+  "tags": [
+   "grip",
+   "overhead",
+   "shoulder"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "bp",
+   "shoulder"
+  ],
+  "tech": "Удерживайте рукоять ладонями к себе. Опускайте локти к бокам и тяните рукоять к груди. Верните без рывка.",
+  "art": "reverse-grip-lat-pulldown",
+  "pictures": [
+   "283start",
+   "283end"
+  ]
+ },
+ {
+  "id": "hipcable",
+  "name": "Отведение бедра назад в кроссовере",
+  "groups": [
+   "hips"
+  ],
+  "equipment": "gym",
+  "tags": [
+   "each",
+   "grip",
+   "hip",
+   "knee",
+   "legload",
+   "lower",
+   "shoulder",
+   "single"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "shoulder",
+   "knee"
+  ],
+  "tech": "Закрепите манжету на щиколотке, возьмитесь за опору. Отведите прямую ногу немного назад без прогиба поясницы и плавно верните.",
+  "art": "cable-kickback",
+  "pictures": [
+   "71start",
+   "71end"
+  ]
+ },
+ {
+  "id": "hipout",
+  "name": "Отведение бедра в сторону на блоке",
+  "groups": [
+   "hips"
+  ],
+  "equipment": "gym",
+  "tags": [
+   "each",
+   "grip",
+   "hip",
+   "knee",
+   "legload",
+   "lower",
+   "shoulder",
+   "single"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "shoulder",
+   "knee"
+  ],
+  "tech": "Встаньте боком к нижнему блоку, манжета на дальней щиколотке. Отведите ногу в сторону, сохраняя таз горизонтальным.",
+  "art": "standing-cable-hip-abduction",
+  "pictures": [
+   "355start",
+   "355end"
+  ]
+ },
+ {
+  "id": "split",
+  "name": "Сплит-присед в тренажёре Смита",
+  "groups": [
+   "legs",
+   "hips"
+  ],
+  "equipment": "gym",
+  "tags": [
+   "advanced",
+   "axial",
+   "deep",
+   "each",
+   "grip",
+   "hip",
+   "knee",
+   "legload",
+   "lower",
+   "pressure",
+   "shoulder",
+   "single",
+   "strain"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "heart",
+   "metabolic",
+   "bp",
+   "diast",
+   "shoulder",
+   "back",
+   "knee",
+   "other"
+  ],
+  "tech": "Настройте ограничители с тренером. Поставьте стопы в разножку, опуститесь вертикально и поднимитесь с опорой на переднюю стопу.",
+  "art": "smith-machine-lunge",
+  "pictures": [
+   "336start",
+   "336end"
+  ]
+ },
+ {
+  "id": "calfpress",
+  "name": "Жим носками на платформе",
+  "groups": [
+   "calf"
+  ],
+  "equipment": "gym",
+  "tags": [
+   "advanced",
+   "deep",
+   "hip",
+   "knee",
+   "legload",
+   "lower",
+   "pressure",
+   "strain"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "heart",
+   "metabolic",
+   "bp",
+   "diast",
+   "back",
+   "knee",
+   "other"
+  ],
+  "tech": "Только на платформе, предназначенной для этого движения. Установите ограничитель. Разгибайте голеностоп, оставляя колени слегка согнутыми.",
+  "art": "leg-press-calf-raise",
+  "pictures": [
+   "221start",
+   "221end"
+  ]
+ },
+ {
+  "id": "vbar",
+  "name": "Тяга верхнего блока параллельным хватом",
+  "groups": [
+   "back",
+   "bi"
+  ],
+  "equipment": "gym",
+  "tags": [
+   "grip",
+   "overhead",
+   "shoulder"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "bp",
+   "shoulder"
+  ],
+  "tech": "Используйте узкую рукоять. Ладони направлены друг к другу. Подведите рукоять к верху груди, затем плавно верните.",
+  "reference": "V-Bar_Pulldown",
+  "art": "close-grip-lat-pulldown",
+  "pictures": [
+   "91start",
+   "91end"
+  ]
+ },
+ {
+  "id": "latone",
+  "name": "Тяга нижнего блока одной рукой стоя",
+  "groups": [
+   "back",
+   "bi",
+   "delts"
+  ],
+  "equipment": "gym",
+  "tags": [
+   "each",
+   "grip",
+   "hinge",
+   "legload",
+   "shoulder",
+   "twist"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "diast",
+   "shoulder",
+   "back"
+  ],
+  "tech": "Встаньте в небольшую разножку перед блоком. Потяните локоть к боку. Плечи и таз держите ровно. Медленно верните рукоять.",
+  "art": "single-arm-cable-row",
+  "pictures": [
+   "319start",
+   "319end"
+  ]
+ },
+ {
+  "id": "face",
+  "name": "Тяга каната к лицу",
+  "groups": [
+   "delts",
+   "back"
+  ],
+  "equipment": "gym",
+  "tags": [
+   "grip",
+   "legload",
+   "reach",
+   "shoulder"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "shoulder"
+  ],
+  "tech": "Установите блок на уровне лица. Подтяните концы каната к вискам, не запрокидывая голову. Верните руки вперёд без рывка.",
+  "reference": "Face_Pull",
+  "art": "face-pulls",
+  "pictures": [
+   "146start",
+   "146end"
+  ]
+ },
+ {
+  "id": "pressinc",
+  "name": "Жим гантелей на наклонной скамье",
+  "groups": [
+   "chest",
+   "tri",
+   "delts"
+  ],
+  "equipment": "gym",
+  "tags": [
+   "grip",
+   "pressure",
+   "shoulder",
+   "strain"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "heart",
+   "metabolic",
+   "bp",
+   "diast",
+   "shoulder",
+   "back",
+   "other"
+  ],
+  "tech": "Оставьте голову и лопатки на скамье. Выжмите гантели над грудью и плавно опустите, удерживая предплечья вертикально.",
+  "reference": "Incline_Dumbbell_Press",
+  "art": "incline-dumbbell-press",
+  "pictures": [
+   "185end",
+   "185start"
+  ]
+ },
+ {
+  "id": "crossover",
+  "name": "Сведение рук на блоках стоя",
+  "groups": [
+   "chest"
+  ],
+  "equipment": "gym",
+  "tags": [
+   "grip",
+   "legload",
+   "reach",
+   "shoulder"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "shoulder"
+  ],
+  "tech": "Рукояти на высоте груди. Сведите чуть согнутые руки перед собой. Разведите их до линии корпуса, не меняя положение спины.",
+  "reference": "Cable_Crossover",
+  "art": "cable-crossover",
+  "pictures": [
+   "63start",
+   "63end"
+  ]
+ },
+ {
+  "id": "vpush",
+  "name": "Разгибание рук с прямой рукоятью",
+  "groups": [
+   "tri"
+  ],
+  "equipment": "gym",
+  "tags": [
+   "grip",
+   "legload",
+   "shoulder"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "shoulder"
+  ],
+  "tech": "Локти держите около туловища. На выдохе опустите рукоять к бёдрам и верните до прямого угла в локтях. На картинке показано направление движения.",
+  "art": "tricep-pushdowns",
+  "pictures": [
+   "393start",
+   "393end"
+  ]
+ },
+ {
+  "id": "tricepsmach",
+  "name": "Разгибание рук в тренажёре сидя",
+  "groups": [
+   "tri"
+  ],
+  "equipment": "gym",
+  "tags": [
+   "grip",
+   "seated",
+   "shoulder"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "shoulder"
+  ],
+  "tech": "Совместите локти с осью тренажёра. Плавно разогните руки, оставив плечи на опоре. Согните руки без удара грузов.",
+  "art": "machine-triceps-extension",
+  "pictures": [
+   "233start",
+   "233end"
+  ]
+ },
+ {
+  "id": "hammerrope",
+  "name": "Сгибание рук с канатом на нижнем блоке",
+  "groups": [
+   "bi"
+  ],
+  "equipment": "gym",
+  "tags": [
+   "axial",
+   "grip",
+   "legload",
+   "shoulder"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "bp",
+   "shoulder",
+   "back"
+  ],
+  "tech": "Стоя возьмитесь за канат ладонями друг к другу. Подведите кисти к плечам и плавно опустите. Не двигайте локтями вперёд.",
+  "reference": "Cable_Hammer_Curls_-_Rope_Attachment",
+  "art": "rope-hammer-curl",
+  "pictures": [
+   "292start",
+   "292end"
+  ]
+ },
+ {
+  "id": "dcable",
+  "name": "Сгибание одной руки на нижнем блоке",
+  "groups": [
+   "bi"
+  ],
+  "equipment": "gym",
+  "tags": [
+   "axial",
+   "each",
+   "grip",
+   "legload",
+   "shoulder"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "bp",
+   "shoulder",
+   "back"
+  ],
+  "tech": "Стойте устойчиво, удерживая рукоять ладонью вверх. Согните локоть и медленно опустите рукоять. Повторите другой рукой.",
+  "reference": "Standing_One-Arm_Cable_Curl",
+  "art": "single-arm-cable-curl",
+  "pictures": [
+   "318start",
+   "318end"
+  ]
+ },
+ {
+  "id": "roman",
+  "name": "Короткое скручивание на римском стуле",
+  "groups": [
+   "abs"
+  ],
+  "equipment": "gym",
+  "tags": [
+   "advanced",
+   "curl",
+   "deep",
+   "hip",
+   "knee",
+   "lever",
+   "pressure",
+   "strain"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "heart",
+   "metabolic",
+   "bp",
+   "diast",
+   "back",
+   "knee",
+   "other"
+  ],
+  "tech": "С тренером настройте небольшой наклон и устойчиво зафиксируйте ноги. Слегка округлите верх спины без полного подъёма корпуса, затем вернитесь к опоре.",
+  "art": "decline-crunch",
+  "pictures": [
+   "105start",
+   "105end"
+  ]
+ },
+ {
+  "id": "kneeraise",
+  "name": "Подъём согнутых коленей в упоре",
+  "groups": [
+   "abs"
+  ],
+  "equipment": "gym",
+  "tags": [
+   "advanced",
+   "armsupport",
+   "deep",
+   "hip",
+   "knee",
+   "legload",
+   "lever",
+   "pressure",
+   "shoulder",
+   "strain"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "heart",
+   "metabolic",
+   "bp",
+   "diast",
+   "shoulder",
+   "back",
+   "knee",
+   "other"
+  ],
+  "tech": "Упритесь предплечьями в подушки, спина у опоры. Плавно поднимите оба согнутых колена. Опустите ноги без раскачивания.",
+  "art": "captains-chair-knee-raise",
+  "pictures": [
+   "81start",
+   "81end"
+  ]
+ },
+ {
+  "id": "elliptic",
+  "name": "Эллиптический тренажёр",
+  "groups": [
+   "cardio"
+  ],
+  "equipment": "gym",
+  "tags": [
+   "grip",
+   "hip",
+   "knee",
+   "legload",
+   "pedal",
+   "shoulder"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "shoulder",
+   "knee"
+  ],
+  "tech": "Начинайте с малого сопротивления и короткого шага. Держите корпус ровно, двигайтесь плавно без рывков.",
+  "reference": "Elliptical_Trainer",
+  "art": "elliptical",
+  "pictures": [
+   "144start",
+   "144end"
+  ]
+ },
+ {
+  "id": "jog",
+  "name": "Лёгкий бег на дорожке",
+  "groups": [
+   "cardio"
+  ],
+  "equipment": "gym",
+  "tags": [
+   "advanced",
+   "hip",
+   "impact",
+   "knee",
+   "legload",
+   "run"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "heart",
+   "metabolic",
+   "bp",
+   "back",
+   "knee",
+   "other"
+  ],
+  "tech": "Сначала освойте ходьбу, закрепите страховочный ключ. При разрешённом беге чередуйте короткую трусцу и ходьбу, сохраняя разговорный темп.",
+  "reference": "Jogging_Treadmill",
+  "art": "treadmill-run",
+  "pictures": [
+   "392hold"
+  ]
+ },
+ {
+  "id": "sidecardio",
+  "name": "Шаги в сторону с подъёмом рук",
+  "groups": [
+   "cardio"
+  ],
+  "equipment": "home",
+  "tags": [
+   "hip",
+   "knee",
+   "legload",
+   "overhead",
+   "reach",
+   "shoulder"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "bp",
+   "shoulder",
+   "knee"
+  ],
+  "tech": "Шагните вправо и поднимите руки через стороны. Вернитесь в центр и опустите руки. Повторите влево. Дышите свободно.",
+  "art": "step-jack",
+  "pictures": [
+   "366start",
+   "366end"
+  ]
+ },
+ {
+  "id": "jumper",
+  "name": "Прыжки с разведением рук и ног",
+  "groups": [
+   "cardio"
+  ],
+  "equipment": "home",
+  "tags": [
+   "advanced",
+   "hip",
+   "impact",
+   "jump",
+   "knee",
+   "legload",
+   "overhead",
+   "shoulder"
+  ],
+  "avoid": [
+   "pregnant",
+   "eating",
+   "renal",
+   "insulin",
+   "heart",
+   "metabolic",
+   "bp",
+   "diast",
+   "shoulder",
+   "back",
+   "knee",
+   "other"
+  ],
+  "tech": "На нескользкой поверхности мягко разведите ноги прыжком, поднимите руки и вернитесь пружинящим движением. Сохраняйте мягкие колени.",
+  "art": "jumping-jacks",
+  "pictures": [
+   "191start",
+   "191end"
+  ]
+ }
+]
