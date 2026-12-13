@@ -7,7 +7,7 @@ nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);z-index:5;displa
 @media(max-width:700px){.features,.duo,.muscle-map,.checks{grid-template-columns:1fr}.features{gap:17px}.muscle-map>svg{max-height:218px}.welcome{grid-template-columns:1fr;padding:25px 22px}.welcome h1{font-size:clamp(32px,8.5vw,47px);margin:14px 0}.welcome p{font-size:16px;max-width:94%;margin-bottom:16px}.coverart{grid-row:1;width:122px;margin:0 auto 19px}.coverart:before{inset:2% -10%;box-shadow:0 0 0 8px #ffffff1a,0 0 0 18px #ffffff09}.welcome .peach{width:100%}.compact-map{grid-template-columns:1fr 1.2fr;gap:8px}.compact-map p{font-size:14px}.compact-map h3{font-size:16px}.xbody{align-items:flex-start;flex-direction:column;gap:12px}.pose{max-height:155px}.foodtable{font-size:13px}.foodtable th,td{font-size:13px;padding:10px 3px}.foodtable td:first-child{width:40%}.foodtable small,.foodtable .dishlink{font-size:13px}.compare th,.compare td{font-size:13px;padding:8px 4px}.tick{border-bottom:1px solid #f1eef8}.fields{column-gap:9px}.field{font-size:14px}.fields .field{display:flex;flex-direction:column;justify-content:flex-end}.card .line{flex-wrap:wrap}.notice{font-size:14px}.weekstrip{gap:3px}dialog{padding:17px}}
 @media(max-width:380px){#shell{padding-left:12px;padding-right:12px}.brand{font-size:19px}.quiet{font-size:12px}.brand svg{width:32px}.card{padding:14px}.foodtable th,.foodtable td{padding:9px 2px;font-size:12px}.stats small{font-size:12px}.compare td,.compare th{font-size:12px}.weekstrip button{border-radius:12px}.fields .field input{padding:9px 5px}.muscle-line button{width:44px}.actions .primary{padding:12px}.compact-map{grid-template-columns:1fr}.compact-map svg{max-height:145px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
- 
+
 /* Cards for movement and technique */
 .picture{width:min(100%,372px);margin:8px auto 12px}.picture small{line-height:1.35;margin-top:8px}
 .pose,.zoom{background:#0b0b0e;display:flex;gap:2px;max-height:none;align-items:stretch;width:100%;padding:0;overflow:hidden;border-radius:17px}
@@ -74,3 +74,16 @@ dialog h2,dialog p,.exercise summary,.exercise p,.notice,td,main p{overflow-wrap
 .focusLine b{color:#873450}.focusLine small{font-size:13px;margin-top:3px;display:block}.urgent{font-size:14px;color:#87324b}
 #care .tick{padding:9px 0}#reviewHealth ul{padding-left:17px}#survey .steps{margin-bottom:12px}
 @media(max-width:540px){#survey .field:has(select[name=activity]),#survey .field:has(select[name=level]){grid-column:1/-1}.quick .fields .field{min-width:0}.quick .field select{width:100%;max-width:100%}.quick .selectBox b{font-size:14px}.quick .field select[name=activity]{font-size:16px}.focusLine{font-size:14px}}
+#survey [hidden]{display:none!important}
+.editBar{margin:0 0 .85rem;display:flex;flex-wrap:wrap;gap:.45rem}
+.editBar button:first-child{background:var(--primary,#5438ae);color:white}
+.editTools,.coachline{border-top:1px solid #dcd9eb;margin-top:1rem;padding-top:1rem;overflow-wrap:anywhere}
+.editTools .actions{display:flex;gap:.4rem;flex-wrap:wrap;margin:.6rem 0}
+#editMovement .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.15rem .65rem}
+#editMovement .field,#editMovement .field input,#editMovement .field select{min-width:0;max-width:100%}
+#editMovement .field{display:flex;flex-direction:column;justify-content:space-between}
+#editMovement .pickerFooter{margin-top:.65rem}
+#extra-cardio button{margin:.4rem .3rem .4rem 0}
+.notice,.exercise summary,.coachline{overflow-wrap:anywhere}
+.toolsJump{display:block;color:#5336ab;font-size:.92rem;font-weight:650;padding:.65rem 0 .2rem}
+#editMovement .editfields .field{margin-bottom:6px}
