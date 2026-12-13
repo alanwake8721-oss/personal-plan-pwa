@@ -195,3 +195,38 @@ body .exerciseTrack .rowMark [aria-pressed=false] .icon{width:26px;height:26px;p
 @media(min-width:700px){.tileTools{grid-template-columns:repeat(3,minmax(0,1fr))}.exerciseTrack:has(details.exercise:not([open])){display:flex;align-items:center;gap:12px}.exerciseTrack:has(details.exercise:not([open])) .exercise{flex:1}.exercise:not([open])+.rowMark{border:0;min-width:290px;margin:0;padding:0}}
 @media(max-width:480px){.tileTools button{font-size:13px;gap:6px;padding:9px}.tileTools button .icon{width:20px;height:20px}.exerciseTrack.card{padding:12px 14px 8px}.exerciseTrack .rowMark button{padding:6px 1px}.workTotal{font-size:14px}.effortLine b{font-size:14px}.dayTrack{padding:4px 0 10px}.markActions button,.rowMark button{font-size:14px}.markActions button .icon{width:18px;height:18px}.daykey{gap:4px 10px}.heroSymbol .icon{height:32px;width:32px}}
 @media(max-width:350px){.daykey{font-size:11.5px;gap:3px 7px}.tileTools button{flex-direction:column;text-align:center;justify-content:center}.effortLine b{font-size:13px}}
+
+.planList.card{padding:0;overflow:hidden}
+.listAndFood{align-items:start;grid-template-columns:1.2fr 1fr;margin-top:3px}
+.viewPlan,.viewMove{width:100%;margin:0;display:flex;align-items:center;text-align:left;justify-content:space-between;border-radius:0}
+.viewPlan{background:#37246e;color:white;padding:15px 18px;font-size:19px}
+.viewPlan strong{font-weight:740;letter-spacing:-.3px}
+.viewPlan small{display:block;color:#e3ddfe;font-size:14px;font-weight:500;line-height:1.3;margin:4px 0 0}
+.viewPlan .icon{color:#ffcb98;flex-shrink:0;width:24px;height:24px}
+.viewMove{padding:9px 14px;gap:12px;min-height:68px;line-height:1.3;font-size:15px}
+.viewMove+.viewMove{border-top:1px solid var(--line)}
+.viewMove .thumb{width:56px;height:56px;border-radius:12px}
+.viewMove .index{flex:none}
+.moveInfo{flex:1;overflow-wrap:anywhere;min-width:0}
+.moveInfo small{margin:4px 0 0;display:block;font-size:14px;font-weight:520;color:var(--sub)}
+.viewMove>.icon{color:var(--violet);width:18px;height:18px}
+.moveStatus{display:grid;place-items:center;border-radius:50%;width:26px;height:26px}
+.moveStatus.done{background:#dff5e9;color:var(--won)}
+.moveStatus.missed{background:#ffedf1;color:var(--miss)}
+.viewMove:hover,.viewMove:focus-visible{background:#f5f2ff}
+.viewMove:focus-visible,.viewPlan:focus-visible{outline-offset:-4px}
+.workoutHeader{margin:12px 0 4px}
+.workoutHeader h1{font-size:clamp(23px,6.6vw,32px)}
+.jumpMoves{padding:10px 13px;font-size:15px;min-height:44px}
+.periodSelectors{display:grid;grid-template-columns:2fr 5fr;gap:16px;margin:6px 0 8px}
+.periodSelectors small{display:block;margin:0 0 3px;font-size:13px;font-weight:600}
+.periodSelectors .switch,.periodSelectors .weeks{padding:0;background:transparent;margin:0;gap:4px}
+.periodSelectors button{min-height:42px}
+.periodSelectors .switch button{border:1px solid var(--line);border-radius:15px}
+.periodSelectors .switch button:not(.chosen){background:#fff}
+.periodSelectors+.weekstrip{margin:8px 0 10px}
+#moveList,.exerciseTrack,.coachline,#extra-cardio{scroll-margin-top:12px}
+#moveList:focus{outline:none}
+#moveList{margin-top:12px}
+@media(max-width:700px){.listAndFood{grid-template-columns:minmax(0,1fr)}.viewPlan{font-size:18px;padding:13px 15px}.viewMove{padding:9px 12px;gap:9px}.viewMove .thumb{width:52px;height:52px}.periodSelectors{gap:11px}.workoutHeader .jumpMoves{padding:9px 11px;font-size:14px}.listAndFood>.card{margin:0}}
+@media(max-width:355px){.periodSelectors{gap:8px}.workoutHeader .jumpMoves{font-size:13px;gap:5px;padding:8px}.viewMove{font-size:14px}.viewMove .thumb{width:46px;height:46px}}

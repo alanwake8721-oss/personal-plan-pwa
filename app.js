@@ -144,7 +144,7 @@ const coachUnits={reps:'Повторения',seconds:'Секунды',minutes:'
 function coachSheet(){
  const rows=coachRows(),locked=hasLog(day);
  return `<article class="card"><h2>План тренера</h2><small>Согласованные упражнения · вручную</small>
- ${rows.map((r,i)=>`<div class="coachline"><h3>${i+1}. ${esc(r.title)}</h3><p>${[r.sets&&setCount(r.sets),r.amount&&coachUnits[r.unit]+' — '+r.amount,r.kg!=null&&r.kg.toLocaleString('ru-RU')+' кг',r.rest!=null&&'отдых '+r.rest+' с',r.effort&&'усилие '+r.effort+'/10'].filter(Boolean).join(' · ')}</p>${r.note?note(esc(r.note)):''}${locked?'':button('coachEdit','Изменить',i)}${rowMark(coachKey(r))}</div>`).join('')}
+ ${rows.map((r,i)=>`<div class="coachline" id="coach-${r.uid}"><h3>${i+1}. ${esc(r.title)}</h3><p>${[r.sets&&setCount(r.sets),r.amount&&coachUnits[r.unit]+' — '+r.amount,r.kg!=null&&r.kg.toLocaleString('ru-RU')+' кг',r.rest!=null&&'отдых '+r.rest+' с',r.effort&&'усилие '+r.effort+'/10'].filter(Boolean).join(' · ')}</p>${r.note?note(esc(r.note)):''}${locked?'':button('coachEdit','Изменить',i)}${rowMark(coachKey(r))}</div>`).join('')}
  ${locked?'<p>Занятие уже есть в дневнике.</p>':primary('coachEdit','+ Добавить упражнение','new')}</article>`
 }
 const editNumber=(key,title,val,min,max,optional=false)=>input(key,title,'number',val??'',`min="${min}" max="${max}" step="1" inputmode="numeric" ${optional?'':'required'}`);
@@ -251,8 +251,8 @@ function resetWorkout(){
  for(const k of Object.keys(data.picks))if(k.startsWith(code+'-'))delete data.picks[k];
  save();render(false);message('Исходное занятие восстановлено')
 }
-function session(d=day,wk=week){
- const w=api.workout(p,wk,d,data.logs.map(l=>isCompleteLog(l)?l:{...l,incomplete:true}),data.picks,block);
+function session(d=day,wk=week,cycle=block){
+ const w=api.workout(p,wk,d,data.logs.map(l=>isCompleteLog(l)?l:{...l,incomplete:true}),data.picks,cycle);
  if(w.rest||w.stopped||!w.code)return w;
  w.omitted=[];
  for(const a of data.added[w.code]||[]){
@@ -576,7 +576,7 @@ function dayTrack(w=session()){
  ${active&&current?`<div class="progressRule" aria-hidden="true"><i style="width:${100*done/total}%"></i><i style="width:${100*skip/total}%"></i></div><div class="trackNums">Выполнено ${done} из ${total}${skip?' · пропущено '+skip:''}</div>`:''}
  ${controls?'<div class="markActions">'+controls+'</div>':''}
  ${active&&s==='done'&&hasLog(day)&&!t?'<small>Есть общая оценка занятия.</small>':''}
- ${s!=='rest'&&!active?'<small>Отметить можно с '+nice(date)+'.</small>':''}
+ ${s!=='rest'&&!active?'<small>Отметить можно с '+nice(date)+'</small>':''}
  ${!rows.length&&active&&s==='dot'?'<small>Можно отметить весь день.</small>':''}
  </section>`
 }
@@ -590,7 +590,7 @@ function strip(food=false){
  const active=food?foodDay:day;
  return `<div class="weekstrip">${days.map((v,i)=>{
   const date=wday(i),s=food?'':dayState(date,hasPlan(block,week,i));
-  return `<button data-act="${food?'foodday':'day'}" data-value="${i}" aria-pressed="${active===i}" class="${s}" ${food?'':'aria-label="'+dayNames[i]+', '+nice(date)+'. '+statusText[s]+'"'}>${v}<b>${food?['А','Б'][data.choice[i]||0]:Number(date.slice(8))}</b></button>`
+  return `<button data-act="${food?'foodday':'day'}" data-value="${i}" aria-pressed="${active===i}" class="${s}" ${food?'':'aria-label="'+dayNames[i]+', '+nice(date)+' · '+statusText[s]+'"'}>${v}<b>${food?['А','Б'][data.choice[i]||0]:Number(date.slice(8))}</b></button>`
  }).join('')}</div>`+(food?'':legend())
 }
 const firstLogs=()=>data.logs.filter(l=>l.plan===p.start&&l.block===1&&training(l.day));
@@ -610,15 +610,66 @@ function limited(){
 }
 const safety=()=>simpleInfo('При боли остановитесь','<p>'+'Остановитесь при боли, головокружении, необычной одышке или слабости. При боли в груди, обмороке или выраженной одышке вызовите экстренную помощь. '+(p.diseases.includes('diast')?'При диастазе прекратите упражнение и при появлении валика по средней линии живота. Обсудите технику со специалистом. ':'')+'Не задерживайте дыхание. Приложение не заменяет врача.'+'</p>','alert');
 const jump=(a,t)=>button('tab',t+' '+icon('arrow'),a,'link');
+const planOffset=()=>(block-1)*35+(week-1)*7+day;
+function dayAt(offset){
+ const b=1+Math.floor(offset/35),q=1+Math.floor(offset%35/7),d=offset%7;
+ return {b,q,d,code:b+'-'+q+'-'+d,date:api.addDays(p.start,offset)}
+}
+function nearbyDay(){
+ const start=planOffset();
+ for(const step of [1,-1]){
+  for(let i=start+step;i>=0&&i<70;i+=step){
+   const {b,q,d}=dayAt(i);
+   if(hasPlan(b,q,d))return i
+  }
+ }
+ return start
+}
+function exerciseList(w){
+ const current=planOffset(),offset=w.rest&&!coachRows().length&&!stopped()?nearbyDay():current;
+ const {b,q,d,date,code}=dayAt(offset),alternative=offset!==current;
+ const s=alternative?session(d,q,b):w;
+ const plain=stopped()||s.stopped||s.rest,rows=[];
+ for(const r of data.coach[code]||[])rows.push({anchor:'coach-'+r.uid,label:esc(r.title),info:[r.sets&&setCount(r.sets),r.amount&&r.amount+({seconds:' с',minutes:' мин',reps:' раз'}[r.unit])].filter(Boolean).join(' · ')+weightText(r),key:coachKey(r)});
+ if(!plain){
+  for(const r of s.rows)rows.push({anchor:'extra-'+r.exercise.id,label:r.exercise.name,info:r.sets+' × '+r.reps+weightText(r),key:'s_'+r.exercise.id,x:r.exercise});
+  if(s.minutes&&s.cardio)rows.push({anchor:'extra-cardio',label:s.cardio.name,info:'Кардио · '+s.minutes+' мин',key:'c_'+s.cardio.id,x:s.cardio})
+ }
+ const head=alternative?(offset>current?'Следующая тренировка':'Последняя тренировка'):'Упражнения';
+ const title=alternative?dayNames[d]+', '+nice(date):plain?'План тренера':exerciseLine(s);
+ return `<article class="card planList">
+  <button type="button" class="viewPlan" data-act="openMoves" data-value="${offset}"><span><strong>${head}${rows.length?' · '+rows.length:''}</strong><small>${title}</small></span>${icon('arrow')}</button>
+  ${rows.map((r,i)=>{
+   const pic=data.pictures&&photos[r.x?.pictures?.at(-1)],status=data.tracks[date]?.items[r.key]?.state;
+   return `<button type="button" class="viewMove" data-act="openMoves" data-value="${offset}~${esc(r.anchor)}">
+    ${pic?'<img alt="" class="thumb" src="'+pic+'">':'<span class="index">'+(i+1)+'</span>'}
+    <span class="moveInfo"><b>${r.label}</b><small>${r.info}</small></span>
+    ${status?'<span class="moveStatus '+status+'" aria-label="'+statusText[status]+'">'+icon(status==='done'?'check':'close')+'</span>':icon('arrow')}
+   </button>`
+  }).join('')}
+  ${rows.length?'':button('openMoves',plain?'Открыть план тренера':'Открыть занятие',offset)}
+ </article>`
+}
+function openMoves(value){
+ const [raw,anchor]=value.split('~'),index=Number(raw);
+ if(!Number.isInteger(index)||index<0||index>=70)return;
+ const {b,q,d}=dayAt(index);
+ block=b;week=q;day=foodDay=d;tab='workout';
+ render();
+ const move=anchor&&document.getElementById(anchor);
+ if(move?.matches('details.exercise'))move.open=true;
+ const target=move||$('#moveList')||$('.coachline')||$('.workTotal');
+ if(!target)return;
+ const aim=target.closest('.exerciseTrack')||target;
+ const control=move?.querySelector('summary')||aim;
+ control.focus({preventScroll:true});aim.scrollIntoView({block:'start'})
+}
 function home(){
  const w=session(),m=plan.menu?.week?.[foodDay][data.choice[foodDay]||0],ended=api.dayDiff(today(),p.start)>=70;
  return `<div class="line"><h1>${ended?'Циклы завершены':wday()===today()?'Сегодня':dayNames[day]}</h1><span>Цикл ${block} · Неделя ${week}</span></div>
  ${ended?note('Чтобы начать новый период, обновите анкету и понедельник старта. История сохранится.') :''}
  ${strip()}${dayTrack(w)}
- <div class="duo"><article class="hero"><div class="heroSymbol">${glyph(w.rest?'cool':'workout')}</div>
- <h2>${stopped()?'План тренера':exerciseLine(w)}</h2>
- <p>${stopped()||w.stopped?'Ручной подбор':w.rest?'':w.rows.length?w.rows.slice(0,3).map(r=>r.exercise.name).join(' · ')+(w.rows.length>3?' и ещё '+(w.rows.length-3):''):w.cardio?.name||''}</p>
- ${toolButton('tab','calendar','Расписание','workout','peach')}</article>
+ <div class="duo listAndFood">${exerciseList(w)}
  <article class="card"><div class="line"><h2>Питание</h2>${icon('meal')}</div>${m?macros(m)+'<p>'+dayNames[foodDay]+' · Рацион '+(data.choice[foodDay]?'Б':'А')+' · '+p.meals+(p.meals>=5?' приёмов':' приёма')+'</p>':'<p>'+(plan.diet[0]||plan.menu?.error||'Проверьте анкету')+'</p>'}${jump('food','Меню и покупки')}</article></div>
  <article class="card"><div class="line"><h2>Цель и приоритеты</h2>${jump('profile','Анкета')}</div><div class="compact-map"><div>${bodyMap(p.priorities)}</div><div><h3>${goal[p.goal]}</h3><p>${num(p.weight)}${p.target?' → '+num(p.target):''} кг</p>${[2,1,0].map(n=>`<p><b class="lv${n}">${priority[n]}</b><br>${api.groups.filter(k=>(p.priorities[k]||0)===n).map(k=>G[k]).join(', ')||'—'}</p>`).join('')}</div></div></article>${jump('diary','Открыть дневник')}`
 }
@@ -683,27 +734,32 @@ function missingSession(w){
 
 function work(){
  const w=session(),l=hasLog(day);
- const head=`${heading('План на 5 недель','Тренировки')}<div class="switch">${[1,2].map(n=>button('block','Цикл '+n,n,block===n?'chosen':'')).join('')}</div>
- <div class="line"><b>Неделя ${week} из 5</b><span>${nice(wday(0))} – ${nice(wday(6))}</span></div><div class="weeks">${phase.map((s,i)=>button('week',String(i+1),i+1,week===i+1?'chosen':'')).join('')}</div>
+ const head=`<div class="line workoutHeader"><h1>Занятия</h1>
+ ${!w.rest&&!w.stopped&&!stopped()&&tracked(w).length?toolButton('openMoves','workout','Упражнения · '+tracked(w).length,planOffset(),'primary jumpMoves'):''}</div>
+ <div class="periodSelectors"><div><small>Цикл</small><div class="switch">${[1,2].map(n=>button('block',String(n),n,block===n?'chosen':'')).join('')}</div></div>
+ <div><small>Неделя</small><div class="weeks">${phase.map((s,i)=>button('week',String(i+1),i+1,week===i+1?'chosen':'')).join('')}</div></div></div>
  ${strip()}${dayTrack(w)}
 
  ${block===2?note(mayProgress()&&!w.restricted&&!w.rest?'Второй цикл с небольшой прибавкой.':'Следующий цикл. Без подтверждённого восстановления и при ограничениях прибавки нет.') :''}
  `;
  if(stopped())return head+note('Боль от 4 из 10. Отложите нагрузку и обратитесь к врачу.','warn')+jump('diary','Открыть запись')+coachSheet()+safety();
- if(w.rest)return head+'<article class="card"><h2>День восстановления</h2><p></p>'+button('next','Следующая тренировка '+icon('arrow'))+'</article>'+(coachRows().length?coachSheet():section('Записать план тренера на этот день',coachSheet()))+volume()+safety();
+ if(w.rest)return head+(coachRows().length?coachSheet():exerciseList(w)+section('Записать план тренера на этот день',coachSheet()))+volume()+safety();
  if(w.stopped)return head+missingSession(w)+coachSheet()+safety();
  return head+`<div class="line effortLine"><b>${glyph('workout')} ${exerciseLine(w)}</b><b>${glyph('pulse')} До ${Math.max(...w.rows.map(r=>r.effort),w.minutes?(w.cardioEffort||Math.min(w.effort,4)):0)||w.effort}/10</b></div>
- <div class="workTotal"><span>${w.minutes?'Упражнения и кардио':'Упражнения'}</span><b>${tracked(w).length}</b></div>
+
  ${w.warning?note(w.warning,'warn'):''}${w.time>p.duration?note('С вашими изменениями занятие займёт примерно '+w.time+' мин вместо '+p.duration+'.','warn'):''}
- ${!l&&(data.adjust[w.code]||data.added[w.code]?.length||Object.keys(data.picks).some(k=>k.startsWith(w.code+'-')))?toolButton('resetWorkout','reset','Вернуть исходное занятие','','link'):''}
- ${selectionSummary(w)}${w.hips?'<small>Сидя, без упора ногами. При боли остановитесь.</small>':''}
+
+ ${w.hips?'<small>Сидя, без упора ногами. При боли остановитесь.</small>':''}
  ${limits()?note(limits(),'warn'):''}${w.sore?note('По дневнику снизили нагрузку. Если боль осталась, отложите занятие и обратитесь к врачу.','warn'):''}
  ${safety()}
  <details class="quickHelp warm"><summary>${glyph('warm')} Разминка · ${w.warm} мин</summary><p>${w.cardio?'Начните спокойно. Первые 5 минут — '+w.cardio.name+'. Ещё 5 минут мягко подвигайте руками и ногами в разрешённых направлениях. Последние 5 минут повторите первые движения без веса.':w.hips?'Устройтесь на сиденье с опорой для спины. Первые 5 минут плавно двигайте руками в удобном диапазоне. Затем 10 минут репетируйте доступные движения без веса, с паузами. Если сидеть неудобно или боль усиливается, остановитесь.':'5 минут мягких движений в доступных суставах, затем 10 минут репетиции разрешённых упражнений без веса.'}</p></details>
+ <div id="moveList" class="workTotal" tabindex="-1"><span>${w.minutes?'Упражнения и кардио':'Упражнения'} · ${nice(w.date)}</span><b>${tracked(w).length}</b></div>
  ${coachRows().length?coachSheet():''}${w.rows.map(rowHTML).join('')}${(w.omitted||[]).map(o=>note(logName(o.id)+' · '+esc(o.why),'warn')+(l?'':button('dropExtra','Убрать из занятия',o.id))).join('')}${w.mode!=='move'&&!l?toolButton('chooseMore','plus','Добавить упражнение','','soft addMove'):''}
  ${w.cardio&&(w.minutes||!l)?`<article class="card" id="extra-cardio"><h3>Кардио · ${w.minutes} мин</h3>${w.cardioNote?note(esc(w.cardioNote)):''}${!l?toolButton('editCardio','edit','Изменить'):''}<div class="xbody">${data.pictures?exercisePicture(w.cardio):''}${w.minutes?simpleInfo(w.cardio.name,'<p>'+w.cardio.tech+' Темп разговорный, усилие до '+(w.cardioEffort||Math.min(w.effort,4))+'/10.</p>','pulse'):''}</div>${w.cardioPool.length>1&&!l?toolButton('pickCardio','swap','Заменить'):''}${w.minutes?rowMark('c_'+w.cardio.id):''}</article>`:!w.cardio?note('Подходящего кардио в базе нет. Обсудите доступный вариант со специалистом.'):'<p>Кардио можно провести отдельно в другой день в комфортном темпе.</p>'}
  <article class="card"><details class="quickHelp"><summary>${glyph('cool')} Заминка · ${w.cool} мин</summary><p>Снимите сопротивление. Двигайтесь медленнее, пока дыхание не восстановится.</p></details>
  ${!w.rows.length&&!w.minutes?'<p>Добавьте упражнение или верните исходное занятие.</p>':w.date<=today()?primary('log',l?'Изменить оценку':glyph('score')+' Оценить занятие'):'<p>Оценить занятие можно с '+nice(w.date)+'.</p>'}</article>
+ ${selectionSummary(w)}
+ ${!l&&(data.adjust[w.code]||data.added[w.code]?.length||Object.keys(data.picks).some(k=>k.startsWith(w.code+'-')))?toolButton('resetWorkout','reset','Вернуть исходное занятие','','link'):''}
  ${w.mode==='move'?'':comparison(w)}${volume()}
  ${section(glyph('cycle')+' Нагрузка по неделям',`<ol>${phase.map((s,i)=>`<li>${s}. Примерно ${[8,9,10,12,8][i]} повторений.</li>`).join('')}</ol><p>На пятой неделе уменьшаем объём. Во втором цикле добавляем одно повторение или 2 секунды удержания, если отмечены все занятия первого цикла, усилие не выше 7 и не было боли или ограничений. Вес автоматически не увеличивается.</p><p>Усилие от 1 до 10. На 3–4 легко говорить, 5–6 означает заметную работу с запасом, 7 — тяжело, 10 — предел. Не работайте до предела. Минуты учитывают переходы и отдых. При нехватке времени уберите последнее движение, сохраните заминку.</p>`)}`
 }
@@ -1003,7 +1059,7 @@ document.addEventListener('click',e=>{
  const {act,value:v}=a.dataset,n=Number(v);
  if(plan?.stop?.length&&!draft&&['catalog','chooseMore','makeExercise','addFromBook','cardioChoice','log','swap','swapTo','zoom','tuneAdd','adjust','intake','mass','source','shop'].includes(act))return;
  switch(act){
- case 'install':return modal('Установка на телефон',`<small>Мой план · Версия 1.4</small><p>Вы уже в приложении. Закройте это окно, чтобы вернуться. «План офлайн» означает, что можно открыть план и без интернета. Когда сохранятся картинки, появится «Офлайн готов».</p>${button('close','Вернуться в приложение')}${globalThis.BUNDLED?note('Это копия для просмотра. Для установки откройте HTTPS-ссылку на приложение.'):note(ready?(artOffline?'Приложение и картинки сохранены для работы без сети.':'План доступен без интернета. Чтобы сохранить картинки, оставьте страницу открытой с включённым интернетом. Если картинки не появились, обновите страницу.'):'Откройте страницу по HTTPS при включённом интернете и дождитесь отметки «Офлайн готов».')}<h3>iPhone</h3><p>Откройте сайт в Safari. Нажмите «Поделиться», затем «На экран Домой». Если есть пункт «Открывать как веб-приложение», включите его. Нажмите «Добавить».</p><h3>Android</h3><p>В Chrome откройте меню ⋮, выберите «Добавить на главный экран» и «Установить». Запустите с иконки при включённом интернете, затем попробуйте без сети.</p><p>Сначала установите, затем заполните анкету. Браузер и установленная копия могут хранить записи отдельно.</p>`);
+ case 'install':return modal('Установка на телефон',`<small>Мой план · Версия 1.4.1</small><p>Вы уже в приложении. Закройте это окно, чтобы вернуться. «План офлайн» означает, что можно открыть план и без интернета. Когда сохранятся картинки, появится «Офлайн готов».</p>${button('close','Вернуться в приложение')}${globalThis.BUNDLED?note('Это копия для просмотра. Для установки откройте HTTPS-ссылку на приложение.'):note(ready?(artOffline?'Приложение и картинки сохранены для работы без сети.':'План доступен без интернета. Чтобы сохранить картинки, оставьте страницу открытой с включённым интернетом. Если картинки не появились, обновите страницу.'):'Откройте страницу по HTTPS при включённом интернете и дождитесь отметки «Офлайн готов».')}<h3>iPhone</h3><p>Откройте сайт в Safari. Нажмите «Поделиться», затем «На экран Домой». Если есть пункт «Открывать как веб-приложение», включите его. Нажмите «Добавить».</p><h3>Android</h3><p>В Chrome откройте меню ⋮, выберите «Добавить на главный экран» и «Установить». Запустите с иконки при включённом интернете, затем попробуйте без сети.</p><p>Сначала установите, затем заполните анкету. Браузер и установленная копия могут хранить записи отдельно.</p>`);
  case 'about':return modal('Как работает план',`<p>Приложение для взрослых. Анкета использует общие принципы предварительной оценки ACSM и PAR-Q+. Это не официальный опросник и не медицинский допуск.</p><p>Порядок упражнений зависит от приоритетов. Время и ограничения могут сократить объём. Сначала освойте технику. При изменении самочувствия прекратите занятие и обновите анкету до следующей тренировки.</p><p>ВОЗ рекомендует взрослым ориентироваться на 150–300 минут умеренной активности в неделю и силовую нагрузку минимум дважды. При отсутствии противопоказаний добавляйте привычную ходьбу постепенно. Это ориентир, а не требование выполнить всё сразу.</p><p>Расход и порции приблизительны. В меню не оцениваются все витамины и минералы. Справочник продуктов показывает способ взвешивания. Учитывайте состав на упаковке.</p><p>Иллюстрации показывают общий вид движения. Смотрите на подсказки к своему варианту. Выбирайте вес с тренером.</p><p><a target="_blank" rel="noreferrer" href="https://github.com/MarvinNazari/exercise-images">Изображения упражнений · CC0</a></p><p>Расчёты выполняются на устройстве. Ссылки ниже требуют интернета.</p><p><a target="_blank" rel="noreferrer" href="https://www.who.int/europe/news-room/fact-sheets/item/physical-activity">ВОЗ</a> · <a target="_blank" rel="noreferrer" href="https://acsm.org/wp-content/uploads/2026/03/Resistance-Training-Position-Stand-infographic.pdf">ACSM</a> · <a target="_blank" rel="noreferrer" href="https://pubmed.ncbi.nlm.nih.gov/2305711/">Миффлин и соавторы</a> · <a target="_blank" rel="noreferrer" href="https://fdc.nal.usda.gov/">USDA</a> · <a target="_blank" rel="noreferrer" href="https://github.com/yuhonas/free-exercise-db">Free Exercise DB</a></p>`);
  case 'home':if(draft)return;tab='home';if(p)resetDate();break;
  case 'tab':tab=v;if(v==='home')resetDate();break;
@@ -1046,6 +1102,7 @@ document.addEventListener('click',e=>{
   const i=api.dayDiff(v,p.start);if(i<0||i>=70)return;
   block=1+Math.floor(i/35);week=1+Math.floor(i%35/7);day=foodDay=i%7;tab='workout';return render()
  }
+ case 'openMoves':return openMoves(v);
  case 'day':day=foodDay=n;return render(false);
  case 'week':week=n;return render(false);
  case 'block':block=n;return render(false);
@@ -1155,7 +1212,7 @@ if(!earlyPictures)imagesReady.then(pics=>{
  photos=pics;
  if(draft||dialog.open||damaged||!Object.keys(pics).length)return;
  if(!p){render(false);return}
- if(tab==='workout'&&data.pictures&&!plan.stop.length){
+ if((tab==='workout'||tab==='home')&&data.pictures&&!plan.stop.length){
   const opened=Array.from(main.querySelectorAll('details'),x=>x.open);
   render(false);
   main.querySelectorAll('details').forEach((x,i)=>x.open=!!opened[i])
@@ -1168,7 +1225,7 @@ if(!globalThis.BUNDLED&&'serviceWorker' in navigator){
   ready=true;offlineLabel();
   const pictures=await imagesReady;
   if(pictureCopy&&pictures['129end']&&'caches' in globalThis){
-   const store='personal-plan-pwa:'+registration.scope+':1.4.0';
+   const store='personal-plan-pwa:'+registration.scope+':1.4.1';
    if(await caches.has(store)){
     const c=await caches.open(store),url=new URL('./pictures.json',registration.scope).href;
     if(!await c.match(url))await c.put(url,pictureCopy);
