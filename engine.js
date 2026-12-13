@@ -32,7 +32,7 @@ globalThis.createPlanner = function createPlanner({conditions:C, exercises:X, fo
     if(ops.length&&(!p.cleared||p.opDate&&(!dateOK(p.opDate)||p.opDate>today)))stop.push('После операции нужен согласованный порядок возвращения к нагрузкам.');
     if(has('diast')&&!p.exam)stop.push('При диастазе нагрузку на живот подбирают после очной оценки.');
     if(has('bp')&&!p.controlled)stop.push('При гипертонии важно знать, что давление под контролем.');
-    if(['heart','rhythm','metabolic'].some(has)&&!p.cleared)stop.push('Уточните допустимую интенсивность физической нагрузки.');
+    if(['heart','rhythm','metabolic'].some(has)&&!p.cleared)stop.push('В анкете пока не указано, какую нагрузку разрешил врач. Автоподбор упражнений на паузе.');
     if(p.maxPulse&&p.maxPulse<=60)stop.push('Проверьте указанный предел пульса.');
     if(p.maxWeight&&p.maxWeight<1)stop.push('Проверьте указанный предел отягощения.');
     if(kg(p)<18.5 || (p.goal==='loss'&&p.target>0&&p.target/(p.height/100)**2<18.5))
@@ -42,9 +42,43 @@ globalThis.createPlanner = function createPlanner({conditions:C, exercises:X, fo
     if(p.target&&(p.goal==='loss' && p.target>=p.weight || p.goal==='gain' && p.target<=p.weight))diet.push('Желаемая масса не соответствует выбранной цели. Измените цель или вес в анкете.');
     return {stop,diet,manual:stop.length>0};
   }
-  function targets(p,change=0) {
+  // Net activity above rest. Timing is estimated, not measured by a tracker.
+  function expenditure(p,w,coach=[],record){
+    const parts=[];
+    let incomplete=false;
+    const skip=record?.state==='missed';
+    const add=(key,name,min,met)=>{
+      if(skip||record?.items?.[key]?.state==='missed')return;
+      if(!(min>0)){incomplete=true;return}
+      parts.push({key,name,min,met,k:(met-1)*p.weight*min/60})
+    };
+    if(!w.rest&&!w.stopped){
+      for(const row of w.rows){
+        const x=row.exercise,each=x.tags.includes('each')?2:1;
+        const seconds=x.tags.includes('static')||x.id==='anti'?1:x.id==='breath'?6:4;
+        const min=each*(parseInt(row.reps)*row.sets+(row.warmReps||0))*seconds/60;
+        const met=x.tags.includes('control')||x.id==='breath'?2:x.tags.includes('external')?3.5:3;
+        add('s_'+x.id,x.plain||x.name,min,met);
+      }
+      if(w.minutes&&w.cardio){
+        const met=({walk:3,bike:4,tread:3.5,elliptic:5,jog:6,sidecardio:3,jumper:6,ex293:5,ex353:6,ex2:4})[w.cardio.id]||3;
+        add('c_'+w.cardio.id,w.cardio.name,w.minutes,met)
+      }
+      if(parts.length)add('warm','Разминка и заминка',w.warm+w.cool,2);
+    }
+    for(const row of coach){
+      const secs=row.unit==='minutes'?60:row.unit==='seconds'?1:4;
+      const sets=row.sets??1;
+      const move=byId[row.moveId];
+      const sides=row.unit==='reps'&&move?.tags.includes('each')?2:1;
+      add('m_'+row.uid,row.title,sets*row.amount*secs*sides/60,3);
+    }
+    const k=Math.round(sum(parts,'k')),minutes=round(sum(parts,'min'));
+    return {k,minutes,parts,incomplete,skip,limit:minutes>180||k>1200}
+  }
+  function targets(p,change=0,extra=0) {
     const base=10*p.weight+6.25*p.height-5*p.age+(p.sex==='m'?5:-161);
-    const total=base*p.activity;
+    const total=base*p.activity+extra;
     const low=p.goal==='loss'?0.8:p.goal==='gain'?1.05:0.9;
     const high=p.goal==='loss'?0.9:p.goal==='gain'?1.1:1.10;
     const factor=p.goal==='loss'?1-p.percent/100:p.goal==='gain'?1+p.percent/100:1;
@@ -94,7 +128,28 @@ globalThis.createPlanner = function createPlanner({conditions:C, exercises:X, fo
     if(Math.abs(res.k-k)>k*.045||Math.abs(res.p-protein)>protein*.08||res.f<fat*.52||res.f>fat*1.65)return;
     return {id:m.id,...res,ingredients:m.keys};
   }
-  function menu(p,t) {
+  // Resize the same recipes before considering a different menu.
+  function resizeDay(p,t,day,original){
+    if(!original||t.k/p.meals>1100||t.c<75)return menu(p,t,day);
+    const pair=[];
+    for(const plan of original){
+      const meals=[];
+      for(const src of plan.meals){
+        const recipe=M.find(m=>m.id===src.id);
+        const options=[1,0.98,1.02,0.96,1.04,0.92,1.08].map(mul=>
+          portion(recipe,t.k/p.meals,t.p*mul/p.meals,(t.f+1.5)/p.meals)).filter(Boolean);
+        const score=o=>Math.abs(o.p-t.p/p.meals)+Math.abs(o.f-(t.f+1.5)/p.meals)+Math.abs(o.k-t.k/p.meals)*0.1;
+        if(!options.length)return menu(p,t,day);
+        const pick=options.sort((a,b)=>score(a)-score(b))[0];
+        meals.push({...src,...pick});
+      }
+      const totals=macros(meals.flatMap(x=>x.items));
+      if(Math.abs(totals.k-t.k)>t.k*.05||Math.abs(totals.p-t.p)>t.p*.1||totals.f<t.minFat||totals.k<Math.ceil(t.base))return menu(p,t,day);
+      pair.push({meals,...totals})
+    }
+    const week=[];week[day]=pair;return {week}
+  }
+  function menu(p,t,onlyDay=null) {
     const n=p.meals, start=clock(p.from), span=(clock(p.to)-start+1440)%1440;
     if(span<(n-1)*60 || span>1200)return {error:'Проверьте время первого и последнего приёма. Между приёмами нужен хотя бы час, окно до 20 часов.'};
     const pool=M.filter(m=>likes(p,m));
@@ -138,9 +193,10 @@ globalThis.createPlanner = function createPlanner({conditions:C, exercises:X, fo
     }
     const week=[];
     for(let i=0;i<7;i++){
+      if(onlyDay!==null&&i!==onlyDay)continue;
       const a=planDay(i,0),b=a&&planDay(i,1,a);
       if(!a||!b)return {error:'С текущим выбором продуктов не удалось собрать два варианта меню с нужным количеством калорий, белков и жиров. Проверьте число приёмов, время и бюджет. Запреты сохранены.'};
-      week.push([a,b]);
+      week[i]=[a,b];
     }
     return {week};
   }
@@ -330,5 +386,5 @@ globalThis.createPlanner = function createPlanner({conditions:C, exercises:X, fo
     const t=check.diet.length?null:targets(p,change);
     return {...check,targets:t,menu:t?menu(p,t):null};
   }
-  return {groups,byId,screen,operations,needsTerms,scheduledDays,hipCase,build,round,macros,portions,likes,workout,restrictions,reason,shopping,schedules,clock,addDays,dayDiff,dateOK};
+  return {groups,byId,screen,operations,needsTerms,scheduledDays,hipCase,build,targets,menu,resizeDay,expenditure,round,macros,portions,likes,workout,restrictions,reason,shopping,schedules,clock,addDays,dayDiff,dateOK};
 };

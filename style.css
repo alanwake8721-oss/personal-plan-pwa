@@ -230,3 +230,36 @@ body .exerciseTrack .rowMark [aria-pressed=false] .icon{width:26px;height:26px;p
 #moveList{margin-top:12px}
 @media(max-width:700px){.listAndFood{grid-template-columns:minmax(0,1fr)}.viewPlan{font-size:18px;padding:13px 15px}.viewMove{padding:9px 12px;gap:9px}.viewMove .thumb{width:52px;height:52px}.periodSelectors{gap:11px}.workoutHeader .jumpMoves{padding:9px 11px;font-size:14px}.listAndFood>.card{margin:0}}
 @media(max-width:355px){.periodSelectors{gap:8px}.workoutHeader .jumpMoves{font-size:13px;gap:5px;padding:8px}.viewMove{font-size:14px}.viewMove .thumb{width:46px;height:46px}}
+.energyLink,.burnRow,.energyPart,.foodResult,.portionEntry,.menuHit,.findFoods{display:flex;align-items:center;gap:12px;width:100%;text-align:left}
+.energyLink,.burnRow{background:var(--tint);color:var(--violet);border-radius:16px;margin:12px 0;padding:11px 15px;justify-content:space-between}
+.burnRow{padding:3px 12px}.burnRow b,.energyLink span,.foodResult span,.portionEntry span,.menuHit span,.energyPart span{flex:1;min-width:0;overflow-wrap:anywhere}
+.energyLink small,.foodResult small,.portionEntry small,.menuHit small,.energyPart small{display:block;color:var(--sub);font-size:13px;font-weight:450;margin-top:3px}
+.energyLink .icon,.burnRow .icon,.foodResult .icon,.portionEntry .icon{flex-shrink:0}
+.findFoods{margin:12px 0;gap:8px}.findFoods label{position:relative;min-width:0;flex:1}
+.findFoods label .icon{position:absolute;top:50%;left:13px;transform:translateY(-50%);color:var(--sub);pointer-events:none}
+.findFoods input{margin:0;padding:10px 8px 10px 42px;min-height:48px;width:100%}.findFoods button{min-height:48px;padding:8px 12px}
+.foodMatches{background:white;border-radius:20px;margin:10px 0 16px;padding:14px 18px;max-height:min(480px,54vh);overflow:auto;overscroll-behavior:contain}
+#foundFoods .foodMatches{padding:0 6px 6px;margin-bottom:0}
+.foodResult,.portionEntry,.menuHit,.energyPart{padding:13px 0;border-radius:0;background:transparent;border-bottom:1px solid var(--line);font-size:15px;line-height:1.28;justify-content:space-between}
+.foodResult>span,.menuHit>span,.portionEntry>span{color:var(--ink,#211948)}.foodResult>b,.portionEntry>b,.energyPart>b{color:var(--violet);font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.foodResult .icon,.portionEntry .icon{color:var(--violet);width:22px;height:22px}
+.foodResult:focus-visible,.portionEntry:focus-visible,.menuHit:focus-visible{outline-offset:-2px}
+.mealHeading h1,.mealBalance h2,.mealBalance .actions,.mealBalance .line{margin:0}.mealBalance .stats{margin:12px 0}
+.mealBalance .link{min-height:42px;padding:4px 0}.mealBalance .line .icon{color:var(--violet)}
+.kcalBar{height:8px;overflow:hidden;border-radius:8px;background:var(--tint);margin:14px 0 5px}
+.kcalBar i{display:block;border-radius:inherit;height:100%;background:var(--violet)}
+.plateSection .line{margin:4px 0}.plateSection+.plateSection{border-top:1px solid var(--line)}
+#portionPreview{margin:14px 0}#weighFood .actions,#productLabel .primary{margin-top:16px}
+.coachline .thumb{float:left;margin-right:12px}.coachline{display:flow-root}
+@media (max-width:530px){.findFoods button{font-size:14px;max-width:113px;line-height:1.15;padding:6px;gap:3px}.findFoods .icon{width:18px}.findFoods input{padding-left:34px}.findFoods label .icon{left:10px}.burnRow{gap:7px;font-size:14px}.burnRow .link{padding:5px}.foodResult,.portionEntry{gap:6px;font-size:14px}.foodResult .icon,.portionEntry .icon{width:17px}.foodMatches{padding:12px}.foodResult>b,.portionEntry>b{font-size:13px}}
+@media(max-width:365px){.findFoods{display:grid;grid-template-columns:1fr}.findFoods button{max-width:none;min-height:42px}.burnRow>.icon{display:none}.energyLink{gap:7px}.mealHeading h1{font-size:27px}}
+
+
+.findFoods input,#foodGroup{font:inherit;font-size:16px;min-width:0;background:#fff;color:var(--ink);border:1px solid #d5cfeb;border-radius:15px;outline-offset:1px;box-shadow:none}
+.findFoods input{-webkit-appearance:none;appearance:none}#foodGroup{padding:10px 12px;width:100%;margin-bottom:5px;min-height:46px;background:#f8f6ff}
+.findFoods input:focus,#foodGroup:focus{border-color:var(--violet);outline:2px solid #bcaaf9}
+.coachline img.thumb{object-fit:contain}
+.findFoods input::placeholder{font-size:15px;color:var(--sub)}
+.mealHeading{gap:7px}.mealHeading button{flex-shrink:0}.energyPart b{font-variant-numeric:tabular-nums}.mealHeading .icon,.mealBalance .icon{flex-shrink:0}
+@media(min-width:366px) and (max-width:412px){.findFoods button{max-width:96px}.findFoods input::placeholder{font-size:14px}}
+@media(max-width:365px){.findFoods{display:flex}.findFoods button{max-width:91px;min-height:48px}.findFoods input::placeholder{font-size:14px}.mealBalance .stats b{font-size:16px}}

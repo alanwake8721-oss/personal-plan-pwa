@@ -99,7 +99,7 @@ function editsValid(s){
  const id=x=>typeof x==='string'&&(own(api.byId,x)||/^mine[a-z0-9]{5,32}$/.test(x));
  const daysOK=(arr,fn)=>obj(arr)&&Object.entries(arr).every(([d,v])=>/^[12]-[1-5]-[0-6]$/.test(d)&&fn(v));
  const base=x=>obj(x)&&str(x.note,300)&&n(x.effort,1,10);
- const load=x=>base(x)&&n(x.sets,1,15)&&n(x.rest,0,900)&&n(x.amount,1,600)&&(x.kg===null||Number.isFinite(x.kg)&&x.kg>=0&&x.kg<=1000);
+ const load=x=>base(x)&&n(x.sets,1,15)&&n(x.rest,0,900)&&n(x.amount,1,600)&&(x.warmReps===undefined||[0,15,20].includes(x.warmReps))&&(x.kg===null||Number.isFinite(x.kg)&&x.kg>=0&&x.kg<=1000);
  return daysOK(s.adjust,a=>obj(a)&&obj(a.items)&&Object.entries(a.items).every(([k,v])=>id(k)&&obj(v)&&(v.remove===true||load(v)))&&
   Array.isArray(a.order)&&a.order.length<=50&&a.order.every(id)&&(!a.cardio||base(a.cardio)&&id(a.cardio.id)&&n(a.cardio.minutes,0,180)))&&
   daysOK(s.coach,arr=>Array.isArray(arr)&&arr.length<=50&&arr.every(x=>obj(x)&&str(x.title,100)&&x.title.trim()&&str(x.note,300)&&['kg','sets','amount','rest','effort'].every(k=>x[k]===null||Number.isFinite(x[k])&&x[k]>=0&&x[k]<=1000)&&['reps','seconds','minutes'].includes(x.unit)))
@@ -123,7 +123,9 @@ function applyEdits(w){
   const tempo=(held(x)?1:4)*(x.tags.includes('each')?2:1);
   seconds+=v.sets===r.sets&&v.amount===parseInt(r.reps)?(v.rest-r.rest)*(v.sets-1):
    tempo*v.amount*v.sets+v.rest*(v.sets-1)+40-before;
-  Object.assign(r,{reps:r.reps.replace(/^\d+/,String(v.amount)),sets:v.sets,kg:v.kg,rest:v.rest,effort:v.effort,note:v.note,edited:true});
+  const warmReps=courseDose(x,w)?v.warmReps||0:0;
+  if(warmReps)seconds+=warmReps*tempo+v.rest;
+  Object.assign(r,{reps:r.reps.replace(/^\d+/,String(v.amount)),warmReps,sets:v.sets,kg:v.kg,rest:v.rest,effort:v.effort,note:v.note,edited:true});
   r.reason=[r.reason,'Настроено вручную'].filter(Boolean).join(' · ');
   return true
  });
@@ -143,19 +145,46 @@ const weightText=x=>x.kg!=null?' · '+x.kg.toLocaleString('ru-RU')+' кг':'';
 const coachUnits={reps:'Повторения',seconds:'Секунды',minutes:'Минуты'};
 function coachSheet(){
  const rows=coachRows(),locked=hasLog(day);
- return `<article class="card"><h2>План тренера</h2><small>Согласованные упражнения · вручную</small>
- ${rows.map((r,i)=>`<div class="coachline" id="coach-${r.uid}"><h3>${i+1}. ${esc(r.title)}</h3><p>${[r.sets&&setCount(r.sets),r.amount&&coachUnits[r.unit]+' — '+r.amount,r.kg!=null&&r.kg.toLocaleString('ru-RU')+' кг',r.rest!=null&&'отдых '+r.rest+' с',r.effort&&'усилие '+r.effort+'/10'].filter(Boolean).join(' · ')}</p>${r.note?note(esc(r.note)):''}${locked?'':button('coachEdit','Изменить',i)}${rowMark(coachKey(r))}</div>`).join('')}
- ${locked?'<p>Занятие уже есть в дневнике.</p>':primary('coachEdit','+ Добавить упражнение','new')}</article>`
+ return `<article class="card"><h2>План тренера</h2><small>${rows.length?'Согласованные упражнения':'Добавьте уже согласованные упражнения из каталога или впишите свои.'}</small>
+ ${rows.map((r,i)=>`<div class="coachline" id="coach-${r.uid}">${r.moveId&&data.pictures&&photos[api.byId[r.moveId].pictures?.at(-1)]?'<img alt="" class="thumb" src="'+photos[api.byId[r.moveId].pictures.at(-1)]+'">':''}<h3>${i+1}. ${esc(r.title)}</h3><p>${[r.sets&&setCount(r.sets),r.amount&&coachUnits[r.unit]+' — '+r.amount,r.kg!=null&&r.kg.toLocaleString('ru-RU')+' кг',r.rest!=null&&'отдых '+r.rest+' с',r.effort&&'усилие '+r.effort+'/10'].filter(Boolean).join(' · ')}</p>${r.note?note(esc(r.note)):''}${locked?'':button('coachEdit','Изменить',i)}${rowMark(coachKey(r))}</div>`).join('')}
+ ${locked?'<p>Занятие уже есть в дневнике.</p>':'<div class="actions">'+toolButton('coachLibrary','workout','Выбрать с фото','','primary')+button('coachEdit','+ Добавить упражнение','new')+'</div>'}</article>`
 }
 const editNumber=(key,title,val,min,max,optional=false)=>input(key,title,'number',val??'',`min="${min}" max="${max}" step="1" inputmode="numeric" ${optional?'':'required'}`);
 const weightInput=kg=>input('kg','Общий вес, кг','text',kg==null?'':String(kg).replace('.',','),'inputmode="decimal" placeholder="Без веса"');
-function editMovement(kind,id){
+function coachLibrary(){
+ const exclusions=api.restrictions(p);
+ const skip=data.logs.filter(l=>l.pain).map(l=>l.exercise);
+ const items=db.exercises.filter(x=>!api.reason(p,x,exclusions,skip)&&!coachRows().some(r=>r.moveId===x.id));
+ modal('Упражнения для плана тренера',`<small>Только согласованные движения. Подходы и повторения указывает тренер.</small>
+ <div class="pickTop"><input id="exerciseFilter" aria-label="Поиск упражнения" type="search" placeholder="Например, тяга или спина"><select id="groupFilter" aria-label="Группа мышц">${optionsHTML({all:'Все мышцы',...G,cardio:'Кардио'},'all')}</select><small id="foundCount"></small></div>
+ <div class="libList">${items.map(x=>`<button type="button" class="libItem" data-act="coachPick" data-value="${x.id}" data-groups="${x.groups.join(' ')}">
+ ${data.pictures&&photos[x.pictures?.[0]]?'<img loading="lazy" src="'+photos[x.pictures[0]]+'" alt="">':icon('workout')}
+ <span><b>${x.name}</b><small>${x.groups.map(k=>G[k]||'Кардио').join(', ')}</small></span>${icon('arrow')}</button>`).join('')}</div>`);
+ filterLibrary()
+}
+// Course 09.11, 01:22:24–01:23:19, graduation slides 4–6. Never overwrite an existing plan automatically.
+function courseDose(x,w){
+ if(!x||!w||w.restricted||w.sore||w.week===5||p.goal!=='loss'||p.equipment!=='gym')return null;
+ const amount=({bench:20,raise:20,hyper:20,lat:20,low:20,fly:15,dcurl:20,biceps:20,ropes:20,seated:15,extension:15,prone:15,curl:15,out:15,calf:15})[x.id];
+ if(!amount)return null;
+ const warm=['bench','raise','hyper','calf'].includes(x.id)?0:amount;
+ return {amount,warm}
+}
+function courseUI(r,w){
+ const dose=courseDose(r.exercise,w);if(!dose)return '';
+ const label=(dose.warm?'1 × '+dose.warm+' + ':'')+'3 × '+dose.amount;
+ return `<details class="quickHelp" ${r.warmReps?'open':''}><summary>${glyph('workout')}По курсу · ${label}</summary>
+ <small>Пример для снижения веса. Рабочий вес подберите заново с тренером. Не работайте до предела.</small>
+ ${toolButton('courseDose','edit','Подставить схему',r.exercise.id)}
+ ${select('warmReps','Лёгкий разминочный подход',{0:'Без дополнительного подхода',15:'1 × 15',20:'1 × 20'},r.warmReps||0)}</details>`
+}
+function editMovement(kind,id,ref=''){
  if(hasLog(day))return message('Это занятие уже в дневнике.');
  const manual=kind==='coach',cardio=kind==='cardio',w=manual?null:session();
  if(!manual&&(w.stopped||w.rest))return;
  const rows=manual?coachRows():w.rows;
  const index=manual?(id==='new'?-1:Number(id)):rows.findIndex(r=>r.exercise.id===id);
- const r=rows[index]||{},x=cardio?w.cardio:r.exercise;
+ const r=rows[index]||(ref?{moveId:ref,title:api.byId[ref].name,unit:api.byId[ref].groups[0]==='cardio'?'minutes':held(api.byId[ref])?'seconds':'reps'}:{}),x=cardio?w.cardio:r.exercise;
  if(!manual&&!x)return;
  const title=manual?(index<0?'Новое упражнение':'Изменить упражнение'):x.name;
  const cap=manual?10:cardio?Math.min(4,w.effort):maxEffort(w);
@@ -167,8 +196,10 @@ function editMovement(kind,id){
   (showKg?weightInput(r.kg):'')+editNumber('rest','Отдых, с',r.rest,restricted?90:0,900,manual);
  const scope=!manual&&week<5?select('scope','Где изменить?',{one:'Только это занятие',cycle:'До конца этого цикла'},'one')+
   '<small>То же упражнение в тот же день недели. Проверьте лёгкую неделю.</small>':'';
- modal(title,`<form id="editMovement" data-kind="${kind}" data-id="${esc(id)}">
+ modal(title,`<form id="editMovement" data-kind="${kind}" data-id="${esc(id)}" data-ref="${r.moveId||''}">
  <small>${dayNames[day]}, ${nice(wday())} · Цикл ${block}, неделя ${week}</small>${index>=0&&!cardio?'<a class="toolsJump" href="#movementOrder" data-act="showOrder">'+glyph('cycle')+' Порядок и удаление</a>':''}
+ ${manual&&r.moveId&&data.pictures?exercisePicture(api.byId[r.moveId]):''}
+ ${!manual&&!cardio?courseUI(r,w):''}
  ${manual?input('title','Название упражнения','text',r.title||'','required placeholder="Введите название"')+select('unit','Как считать?',coachUnits,r.unit||'reps'):''}
  <div class="fields editfields">${fields+editNumber('effort','Усилие из 10',cardio?w.cardioEffort||cap:r.effort,1,cap,manual)}</div>
  ${showKg?'<small>Для гантелей укажите вес пары.'+(p.maxWeight?' Предел из анкеты — '+num(p.maxWeight)+' кг.':'')+'</small>':''}
@@ -183,7 +214,7 @@ function finishEdit(id,txt){
  dialog.close();const ok=save();render(false);
  const node=id&&$('#extra-'+id);
  if(node){node.open=true;node.scrollIntoView({block:'center'})}
- if(ok)message(txt)
+ if(ok){const t=targetFor(burn(day));message(t?txt+' · Меню '+num(t.k)+' ккал':txt)}
 }
 function saveMovement(f){
  const {kind,id}=f.dataset,fd=new FormData(f),read=k=>String(fd.get(k)||'').trim();
@@ -195,11 +226,12 @@ function saveMovement(f){
  if(cardio)Object.assign(a,{minutes:n('minutes'),id:session().cardio.id});
  else {
   Object.assign(a,{sets:n('sets'),rest:n('rest'),amount:n('amount'),kg:n('kg')});
+  if(!manual&&read('warmReps'))a.warmReps=n('warmReps');
   if(read('kg')&&(!/^\d{1,4}([.,]\d{1,3})?$/.test(read('kg'))||a.kg>1000))return warn('Укажите вес в кг, например 7,5.');
   if(p.maxWeight&&a.kg>p.maxWeight)return warn('В анкете указан предел '+num(p.maxWeight)+' кг. Уменьшите вес.');
  }
  if(manual){
-  a.title=read('title');a.unit=read('unit');
+  a.title=read('title');a.unit=read('unit');if(f.dataset.ref&&a.title===api.byId[f.dataset.ref]?.name)a.moveId=f.dataset.ref;
   if(!a.title||a.title.length>100)return warn('Введите название до 100 знаков.');
   const rows=coachRows().slice();
   if(id==='new'&&rows.length>=50)return warn('В этом занятии уже 50 упражнений.');
@@ -259,10 +291,19 @@ function session(d=day,wk=week,cycle=block){
   const why=addRow(w,a);
   if(why)w.omitted.push({id:a.id,why})
  }
- applyEdits(w);return w
+ applyEdits(w);
+ // A chosen coach entry takes precedence if automatic selection later returns the same movement.
+ const manualIds=new Set((data.coach[w.code]||[]).map(r=>r.moveId).filter(Boolean));
+ if(manualIds.size){
+  w.rows=w.rows.filter(r=>!manualIds.has(r.exercise.id));
+  if(manualIds.has(w.cardio?.id)){w.cardio=null;w.minutes=0}
+  w.rows.forEach(r=>r.alternatives=r.alternatives.filter(x=>!manualIds.has(x.id)));
+  w.cardioPool=w.cardioPool.filter(x=>!manualIds.has(x.id))
+ }
+ return w
 }
 
-const empty=()=>({version:1,profile:null,custom:[],added:{},adjust:{},coach:{},tracks:{},choice:{},picks:{},logs:[],diary:[],mass:[],change:0,pictures:true});
+const empty=()=>({version:1,profile:null,pantry:[],plates:{},solo:{},custom:[],added:{},adjust:{},coach:{},tracks:{},choice:{},picks:{},logs:[],diary:[],mass:[],change:0,pictures:true});
 let data=empty(),damaged=false,temporary=false;
 function parse(raw){
  const s=JSON.parse(raw),inRange=(n,a,b)=>typeof n==='number'&&n>=a&&n<=b,check=v=>{if(!v)throw Error('Формат данных не подходит')};
@@ -274,7 +315,7 @@ function parse(raw){
  }
  if(s.adjust===undefined)s.adjust={};
  if(s.coach===undefined)s.coach={};
- check(editsValid(s));
+ check(editsValid(s)&&checkPantry(s));
  check(extraValid(s)&&s.version===1&&valid(s.profile)&&typeof s.pictures==='boolean'&&[-200,-100,0,100,200].includes(s.change));
  const real=d=>api.dateOK(d)&&d<=today();
  check(checkTracks(s,real));
@@ -283,7 +324,7 @@ function parse(raw){
    if(r.uid===undefined)r.uid='old'+code.replaceAll('-','')+'n'+i;
    check(typeof r.uid==='string'&&/^[a-z0-9]{2,40}$/.test(r.uid))
   });
-  check(new Set(rows.map(r=>r.uid)).size===rows.length)
+  check(new Set(rows.map(r=>r.uid)).size===rows.length&&rows.every(r=>r.moveId===undefined||typeof r.moveId==='string'&&own(api.byId,r.moveId)))
  }
  for(const arr of [s.diary,s.mass,s.logs])check(Array.isArray(arr)&&arr.length<=5000&&arr.every(x=>real(x.date))&&new Set(arr.map(x=>x.date)).size===arr.length);
  for(const l of s.logs)check(api.dateOK(l.plan)&&[1,2].includes(l.block)&&[1,2,3,4,5].includes(l.week)&&Number.isInteger(l.day)&&inRange(l.day,0,6)&&l.date===api.addDays(l.plan,(l.block-1)*35+(l.week-1)*7+l.day)&&inRange(l.pain,0,10)&&inRange(l.effort,1,10)&&typeof l.exercise==='string'&&(own(api.byId,l.exercise)||s.custom.some(x=>x.id===l.exercise))&&(!l.reviewed||l.reviewed===true));
@@ -347,6 +388,7 @@ const button=(a,title,v='',cls='soft')=>`<button type="button" class="${cls}" da
 const primary=(a,title,v='')=>button(a,title,v,'primary');
 const note=(s,cls='')=>`<div class="notice ${cls}">${s}</div>`;
 const symbols={
+ search:'M10 3a7 7 0 1 0 .01 0M15 15l6 6',
  edit:'M15 5l4 4M4 20l5-1L21 7a2.8 2.8 0 0 0-4-4L5 15z',
  cycle:'M5 6h14a3 3 0 0 1 3 3v2M8 3 5 6l3 3m11 9H5a3 3 0 0 1-3-3v-2m14 2 3 3-3 3',
  calendar:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M7 3v4m10-4v4M3 10h18M8 15l3 3 5-5',
@@ -403,10 +445,14 @@ function updateConditions(){
 }
 const careField=(k,title,yes)=>select(k,title,{no:'Пока не знаю',yes},draft[k]?'yes':'no');
 document.addEventListener('input',e=>{
+ if(e.target.id==='pantryQuery')renderFoods(e.target.value);
+ if(e.target.id==='foodSearch')renderFoods(e.target.value,true);
+ if(e.target.form?.id==='productLabel')previewLabel(e.target.form);
+ if(e.target.form?.id==='weighFood')previewWeight(e.target.form);
  if(e.target.id==='finditem'){
   const q=fold(e.target.value);let count=0;
   for(const a of dialog.querySelectorAll('.pickrow')){
-   a.hidden=!fold(a.textContent).includes(q);if(!a.hidden)count++
+   a.hidden=pickState?.k==='dislike'?!matchFood(a.textContent,foodTerms(q)):!fold(a.textContent).includes(q);if(!a.hidden)count++
   }
   $('#noitems').hidden=count>0
  }
@@ -433,7 +479,7 @@ function questionnaire(){
  <div class="fields">${select('sex','Пол')+numeric('age','Возраст, лет')+numeric('height','Рост, см')+numeric('weight','Вес, кг')}</div>
  ${select('goal','Цель')+numeric('target','Желаемый вес, кг · по желанию',true)}
  ${select('active','За последние 3 месяца тренировались по 30 минут от 3 раз в неделю?')}
- <div class="fields">${select('level','Опыт')+select('activity','Движение за день')}</div>
+ <div class="fields">${select('level','Опыт')+select('activity','Активность без тренировок')}</div>
  <small>Для анкеты клиента нужно его согласие.</small></article>
  <details class="card optional"><summary>Режим дня и привычки</summary>
  ${input('job','Работа и график','text',draft.job,'placeholder="Например, за компьютером"')}
@@ -442,7 +488,7 @@ function questionnaire(){
  ()=>`<article class="card quick"><small>Заполните при необходимости.</small>
  ${checks('diseases','Диагнозы и состояния')+checks('pain','Где болит?')+checks('bans','Какие движения исключить?')+checks('ops','Операции')}
  ${input('opDate','Последняя операция · дата по желанию','date',draft.opDate,'max="'+today()+'"')}
- ${careField('cleared','Возвращение к нагрузкам','Врач разрешил занятия с ограничениями из анкеты')+careField('exam','Нагрузка при диастазе','Подобрана со специалистом')+careField('controlled','Давление','Под контролем врача')}
+ ${careField('cleared','Допустимая нагрузка','Врач разрешил занятия с ограничениями из анкеты')+careField('exam','Нагрузка при диастазе','Подобрана со специалистом')+careField('controlled','Давление','Под контролем врача')}
  ${draft.symptoms.length?careField('historyResolved','Прежние отметки о самочувствии','Вопрос решён со специалистом'):''}
  <details class="optional" ${draft.maxWeight||draft.maxPulse||draft.healthNote||draft.unmapped?'open':''}><summary>Вес, пульс и другие ограничения</summary>
  <div class="fields">${numeric('maxWeight','Вес до, кг',true)+numeric('maxPulse','Пульс до, уд/мин',true)}</div>
@@ -570,14 +616,14 @@ function dayTrack(w=session()){
  const total=Math.max(list.length,rows.length);
  const line=s==='part'?'Начато':s==='dot'&&date<today()?'Без отметки':statusText[s];
  const current=total&&list.length?' · '+done+' из '+total:'';
- const controls=active?(s==='done'||s==='missed'?toolButton('mark','reset','Снять отметку','clear','undoMark'):toolButton('mark','check',s==='part'?'Готово всё':'Выполнено','done','yesMark')+toolButton('mark','close','Пропуск','missed','noMark')):'';
+ const controls=active&&(rows.length||s==='done'||s==='missed')?(s==='done'||s==='missed'?toolButton('mark','reset','Снять отметку','clear','undoMark'):toolButton('mark','check',s==='part'?'Готово всё':'Выполнено','done','yesMark')+toolButton('mark','close','Пропуск','missed','noMark')):'';
  return `<section id="dayTrack" class="dayTrack ${s}" tabindex="-1">
  <div class="trackTitle"><strong>${nice(date)} · ${line}</strong>${button('progress',chartIcon+' Прогресс','','seeProgress')}</div>
  ${active&&current?`<div class="progressRule" aria-hidden="true"><i style="width:${100*done/total}%"></i><i style="width:${100*skip/total}%"></i></div><div class="trackNums">Выполнено ${done} из ${total}${skip?' · пропущено '+skip:''}</div>`:''}
  ${controls?'<div class="markActions">'+controls+'</div>':''}
  ${active&&s==='done'&&hasLog(day)&&!t?'<small>Есть общая оценка занятия.</small>':''}
  ${s!=='rest'&&!active?'<small>Отметить можно с '+nice(date)+'</small>':''}
- ${!rows.length&&active&&s==='dot'?'<small>Можно отметить весь день.</small>':''}
+ ${!rows.length&&active?'<small>'+(s==='done'?'Занятие отмечено целиком, упражнения не записаны.':'Сначала добавьте упражнения.')+'</small>':''}
  </section>`
 }
 function rowMark(key){
@@ -590,7 +636,7 @@ function strip(food=false){
  const active=food?foodDay:day;
  return `<div class="weekstrip">${days.map((v,i)=>{
   const date=wday(i),s=food?'':dayState(date,hasPlan(block,week,i));
-  return `<button data-act="${food?'foodday':'day'}" data-value="${i}" aria-pressed="${active===i}" class="${s}" ${food?'':'aria-label="'+dayNames[i]+', '+nice(date)+' · '+statusText[s]+'"'}>${v}<b>${food?['А','Б'][data.choice[i]||0]:Number(date.slice(8))}</b></button>`
+  return `<button data-act="${food?'foodday':'day'}" data-value="${i}" aria-pressed="${active===i}" class="${s}" ${food?'':'aria-label="'+dayNames[i]+', '+nice(date)+' · '+statusText[s]+'"'}>${v}<b>${Number(date.slice(8))}</b></button>`
  }).join('')}</div>`+(food?'':legend())
 }
 const firstLogs=()=>data.logs.filter(l=>l.plan===p.start&&l.block===1&&training(l.day));
@@ -598,15 +644,18 @@ const mayProgress=()=>firstLogs().length===api.scheduledDays(p).length*5&&firstL
 const exerciseLine=w=>w.rest?'День восстановления':w.stopped?'План тренера':(w.hips?'Верх тела сидя':names[w.mode])+' · '+w.time+' мин';
 const list=(arr)=>`<ul>${arr.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`;
 function limited(){
+ const reasons=p.diseases.filter(k=>['heart','rhythm','metabolic'].includes(k)).map(k=>C.diseases[k].name);
+ const intensity=reasons.length&&!p.cleared;
  if(tab==='workout'||tab==='home')return `${heading('Цикл '+block+' · Неделя '+week+' из 5','Конструктор занятий')}
  <div class="switch">${[1,2].map(n=>button('block','Цикл '+n,n,block===n?'chosen':'')).join('')}</div>
  <div class="weeks">${phase.map((s,i)=>button('week',String(i+1),i+1,week===i+1?'chosen':'')).join('')}</div>${strip()}
  <div class="line"><h2>${dayNames[day]}, ${nice(wday())}</h2><b>${hasPlan(block,week,day)?'Занятие':'Отдых'}</b></div>
- ${dayTrack()}${note(list(plan.stop),'warn')}${coachSheet()}${sectionDetails()}${safety()}`;
- if(tab==='food')return heading('Мои данные','Питание')+note('Обсудите меню со специалистом. '+list(plan.stop),'warn')+primary('healthEdit','Уточнить ограничения');
- if(tab==='diary')return heading('Мои записи','Дневник')+progressPanel()+history();
- if(tab==='profile')return heading('Мои данные','Профиль')+primary('healthEdit','Уточнить ограничения')+button('edit','Вся анкета')+storagePanel();
- return heading('Мои записи','Дневник')+progressPanel()+history()
+ ${dayTrack()}${note((intensity?'<b>'+esc(reasons.join(', '))+'</b>':'')+list(plan.stop),'warn')}
+ <div class="actions">${toolButton('healthEdit','edit',intensity?'Уточнить нагрузку':'Проверить ограничения','','primary')}${toolButton('import','upload','Из копии')}</div>
+ ${coachSheet()}${energyStrip(session())}${sectionDetails()}${safety()}`;
+ if(tab==='food')return food();
+ if(tab==='profile')return heading('Мои данные','Профиль')+primary('healthEdit','Уточнить ограничения')+button('edit','Вся анкета')+pantryBar()+storagePanel();
+ return diary()
 }
 const safety=()=>simpleInfo('При боли остановитесь','<p>'+'Остановитесь при боли, головокружении, необычной одышке или слабости. При боли в груди, обмороке или выраженной одышке вызовите экстренную помощь. '+(p.diseases.includes('diast')?'При диастазе прекратите упражнение и при появлении валика по средней линии живота. Обсудите технику со специалистом. ':'')+'Не задерживайте дыхание. Приложение не заменяет врача.'+'</p>','alert');
 const jump=(a,t)=>button('tab',t+' '+icon('arrow'),a,'link');
@@ -630,9 +679,9 @@ function exerciseList(w){
  const {b,q,d,date,code}=dayAt(offset),alternative=offset!==current;
  const s=alternative?session(d,q,b):w;
  const plain=stopped()||s.stopped||s.rest,rows=[];
- for(const r of data.coach[code]||[])rows.push({anchor:'coach-'+r.uid,label:esc(r.title),info:[r.sets&&setCount(r.sets),r.amount&&r.amount+({seconds:' с',minutes:' мин',reps:' раз'}[r.unit])].filter(Boolean).join(' · ')+weightText(r),key:coachKey(r)});
+ for(const r of data.coach[code]||[])rows.push({anchor:'coach-'+r.uid,label:esc(r.title),x:r.moveId?api.byId[r.moveId]:null,info:[r.sets&&setCount(r.sets),r.amount&&r.amount+({seconds:' с',minutes:' мин',reps:' раз'}[r.unit])].filter(Boolean).join(' · ')+weightText(r),key:coachKey(r)});
  if(!plain){
-  for(const r of s.rows)rows.push({anchor:'extra-'+r.exercise.id,label:r.exercise.name,info:r.sets+' × '+r.reps+weightText(r),key:'s_'+r.exercise.id,x:r.exercise});
+  for(const r of s.rows)rows.push({anchor:'extra-'+r.exercise.id,label:r.exercise.name,info:(r.warmReps?'1 × '+r.warmReps+' + ':'')+r.sets+' × '+r.reps+weightText(r),key:'s_'+r.exercise.id,x:r.exercise});
   if(s.minutes&&s.cardio)rows.push({anchor:'extra-cardio',label:s.cardio.name,info:'Кардио · '+s.minutes+' мин',key:'c_'+s.cardio.id,x:s.cardio})
  }
  const head=alternative?(offset>current?'Следующая тренировка':'Последняя тренировка'):'Упражнения';
@@ -665,12 +714,12 @@ function openMoves(value){
  control.focus({preventScroll:true});aim.scrollIntoView({block:'start'})
 }
 function home(){
- const w=session(),m=plan.menu?.week?.[foodDay][data.choice[foodDay]||0],ended=api.dayDiff(today(),p.start)>=70;
+ const w=session(),q=plateDay(day),m=q.all.length?q.totals:null,ended=api.dayDiff(today(),p.start)>=70;
  return `<div class="line"><h1>${ended?'Циклы завершены':wday()===today()?'Сегодня':dayNames[day]}</h1><span>Цикл ${block} · Неделя ${week}</span></div>
  ${ended?note('Чтобы начать новый период, обновите анкету и понедельник старта. История сохранится.') :''}
  ${strip()}${dayTrack(w)}
  <div class="duo listAndFood">${exerciseList(w)}
- <article class="card"><div class="line"><h2>Питание</h2>${icon('meal')}</div>${m?macros(m)+'<p>'+dayNames[foodDay]+' · Рацион '+(data.choice[foodDay]?'Б':'А')+' · '+p.meals+(p.meals>=5?' приёмов':' приёма')+'</p>':'<p>'+(plan.diet[0]||plan.menu?.error||'Проверьте анкету')+'</p>'}${jump('food','Меню и покупки')}</article></div>
+ <article class="card"><div class="line"><h2>Питание</h2>${icon('meal')}</div><small>${burnCaption(q.e)}${q.t?' · Цель '+num(q.t.k)+' ккал':''}</small>${m?macros(m)+'<p>'+dayNames[day]+' · '+(q.standalone?'Мои продукты':'Рацион '+(q.alt?'Б':'А'))+'</p>':'<p>'+esc(q.error||'Добавьте продукты')+'</p>'}${jump('food','Меню и покупки')}</article></div>
  <article class="card"><div class="line"><h2>Цель и приоритеты</h2>${jump('profile','Анкета')}</div><div class="compact-map"><div>${bodyMap(p.priorities)}</div><div><h3>${goal[p.goal]}</h3><p>${num(p.weight)}${p.target?' → '+num(p.target):''} кг</p>${[2,1,0].map(n=>`<p><b class="lv${n}">${priority[n]}</b><br>${api.groups.filter(k=>(p.priorities[k]||0)===n).map(k=>G[k]).join(', ')||'—'}</p>`).join('')}</div></div></article>${jump('diary','Открыть дневник')}`
 }
 const limits=()=>[p.maxWeight?'Общий вес отягощения не более '+num(p.maxWeight)+' кг. Учитывайте обе гантели.':'',p.maxPulse?'Пульс не выше '+p.maxPulse+' уд/мин. Измеряйте его сами. При достижении предела остановитесь.':'',p.bans.length?'Запреты врача — '+p.bans.map(k=>C.bans[k].toLowerCase()).join(', ')+'.':''].filter(Boolean).join(' ');
@@ -692,7 +741,7 @@ function comparison(w){
 }
 function rowHTML(r,i){
  const x=r.exercise;
- return `<div class="card exerciseTrack"><details class="exercise" id="extra-${x.id}" ><summary>${data.pictures&&photos[x.pictures?.at(-1)]?'<img class="thumb" src="'+photos[x.pictures.at(-1)]+'" alt="">':''}<span class="index">${i+1}</span><span>${x.name}<small>${r.sets} × ${r.reps}${weightText(r)} <span class="tinyTime">${glyph('clock')}${r.rest} с</span></small></span></summary>
+ return `<div class="card exerciseTrack"><details class="exercise" id="extra-${x.id}" ><summary>${data.pictures&&photos[x.pictures?.at(-1)]?'<img class="thumb" src="'+photos[x.pictures.at(-1)]+'" alt="">':''}<span class="index">${i+1}</span><span>${x.name}<small>${r.warmReps?'Разминка 1 × '+r.warmReps+' · ':''}${r.sets} × ${r.reps}${weightText(r)} <span class="tinyTime">${glyph('clock')}${r.rest} с</span></small></span></summary>
  ${r.note?note(esc(r.note)):''}${!hasLog(day)?'<div class="actions editBar">'+toolButton('editMove','edit','Изменить',x.id)+(!r.manual&&r.alternatives.length?button('swap',icon('swap')+' Заменить',i):'')+'</div>':''}
  <div class="xbody">${data.pictures?exercisePicture(x):''}<div><b class="lv${p.priorities[r.g]||0}">${x.groups.map(g=>G[g]).join(', ')}</b>${simpleInfo('Техника · усилие '+r.effort+'/10','<p>'+x.tech+'</p>'+(r.reason?note(r.reason):''),'info')}
  ${!r.manual&&!r.alternatives.length?'':''}</div></div></details>${rowMark('s_'+x.id)}</div>`
@@ -738,7 +787,7 @@ function work(){
  ${!w.rest&&!w.stopped&&!stopped()&&tracked(w).length?toolButton('openMoves','workout','Упражнения · '+tracked(w).length,planOffset(),'primary jumpMoves'):''}</div>
  <div class="periodSelectors"><div><small>Цикл</small><div class="switch">${[1,2].map(n=>button('block',String(n),n,block===n?'chosen':'')).join('')}</div></div>
  <div><small>Неделя</small><div class="weeks">${phase.map((s,i)=>button('week',String(i+1),i+1,week===i+1?'chosen':'')).join('')}</div></div></div>
- ${strip()}${dayTrack(w)}
+ ${strip()}${dayTrack(w)}${energyStrip(w)}
 
  ${block===2?note(mayProgress()&&!w.restricted&&!w.rest?'Второй цикл с небольшой прибавкой.':'Следующий цикл. Без подтверждённого восстановления и при ограничениях прибавки нет.') :''}
  `;
@@ -761,7 +810,7 @@ function work(){
  ${selectionSummary(w)}
  ${!l&&(data.adjust[w.code]||data.added[w.code]?.length||Object.keys(data.picks).some(k=>k.startsWith(w.code+'-')))?toolButton('resetWorkout','reset','Вернуть исходное занятие','','link'):''}
  ${w.mode==='move'?'':comparison(w)}${volume()}
- ${section(glyph('cycle')+' Нагрузка по неделям',`<ol>${phase.map((s,i)=>`<li>${s}. Примерно ${[8,9,10,12,8][i]} повторений.</li>`).join('')}</ol><p>На пятой неделе уменьшаем объём. Во втором цикле добавляем одно повторение или 2 секунды удержания, если отмечены все занятия первого цикла, усилие не выше 7 и не было боли или ограничений. Вес автоматически не увеличивается.</p><p>Усилие от 1 до 10. На 3–4 легко говорить, 5–6 означает заметную работу с запасом, 7 — тяжело, 10 — предел. Не работайте до предела. Минуты учитывают переходы и отдых. При нехватке времени уберите последнее движение, сохраните заминку.</p>`)}`
+ ${section(glyph('cycle')+' Нагрузка по неделям',`<ol>${phase.map((s,i)=>`<li>${s}. Примерно ${[8,9,10,12,8][i]} повторений.</li>`).join('')}</ol><p>Это базовая схема приложения. В дипломном примере для снижения веса было 3 подхода по 15 или 20 повторений. Для соответствующих движений без ограничений есть шаблон в разделе «Изменить». Разминка идёт отдельно. На пятой неделе уменьшаем объём. Во втором цикле добавляем одно повторение или 2 секунды удержания, если отмечены все занятия первого цикла, усилие не выше 7 и не было боли или ограничений. Вес автоматически не увеличивается.</p><p>Усилие от 1 до 10. На 3–4 легко говорить, 5–6 означает заметную работу с запасом, 7 — тяжело, 10 — предел. Не работайте до предела. Минуты учитывают переходы и отдых. При нехватке времени уберите последнее движение, сохраните заминку.</p>`)}`
 }
 function logDialog(){
  const w=session(),l=hasLog(day);
@@ -771,17 +820,17 @@ function logDialog(){
  ${select('exercise','Упражнение или самое трудное движение',Object.fromEntries(arr.map(x=>[x.id,x.plain||x.name])),l?.exercise||'')+select('effort','Усилие от 1 до 10',Object.fromEntries(Array.from({length:10},(_,i)=>[i+1,i+1])),l?.effort??'')+select('pain','Боль от 0 до 10',{0:'0 · Боли нет',...Object.fromEntries(Array.from({length:10},(_,i)=>[i+1,i+1]))},l?.pain??'')}
  <p>При боли остановитесь. При сохраняющейся боли обратитесь к врачу. После оценки от 4 дальнейшие занятия приостановятся до консультации.</p>${submit('Сохранить оценку')}</form>`)
 }
-function formula(){
- const t=plan.targets;if(!t)return '';
+function formula(t,e){
+ if(!t)return '';
  const rate=p.goal==='keep'?'без изменения':(p.goal==='loss'?'дефицит ':'профицит ')+p.percent+'%';
  return section('Откуда взялись калории и порции',`<p>Ориентир на день</p>${macros(t)}
  <ol><li>В покое организм тратит энергию на дыхание, работу сердца и другие процессы. Это основной обмен. Считаем по формуле Миффлина — Сан-Жеора. 10 × ${num(p.weight)} + 6,25 × ${num(p.height)} − 5 × ${p.age} ${p.sex==='m'?'+ 5':'− 161'} = <b>${num(t.base)} ккал</b>.</li>
- <li>Чтобы учесть движение, умножаем эту цифру на коэффициент из анкеты. Чем больше вы двигаетесь, тем он выше. ${num(t.base)} × ${String(p.activity).replace('.',',')} ≈ <b>${num(t.total)} ккал</b>.</li>
+ <li>К расходу в обычный день добавляем только активную часть занятия сверх покоя. ${num(t.base)} × ${String(p.activity).replace('.',',')} + ${num(e.k)} ≈ <b>${num(t.total)} ккал</b>.</li>
  <li>Цель на день. Берём расход, ${rate}${data.change?', поправка '+(data.change>0?'+':'')+data.change+' ккал':''}. Получается <b>${num(t.k)} ккал</b> с округлением. Снижение ограничено 10–20%, набор 5–10%, нижняя граница — основной обмен.</li>
  <li>Белок. ${num(t.mass)} кг × ${num(t.pf)} = ${num(t.p)} г. ${t.mass!==p.weight?'Для расчёта взят целевой вес при индексе массы тела от 30 (вес в кг, делённый на рост в метрах в квадрате).':''} Это примерно ${num(t.p/p.meals)} г за приём.</li>
  <li>Жиры. Берём большее из 0,8 × ${num(p.weight)} = ${num(t.minFat)} г и 29% энергии ÷ 9. Углеводы получают остаток. (${t.k} − ${num(t.p)} × 4 − ${num(t.f)} × 9) ÷ 4 ≈ ${num(t.c)} г.</li>
  </ol><p>В грамме белков и углеводов примерно по 4 ккал, в грамме жиров — 9. Для продуктов берём энергию из справочника. Из-за клетчатки, методов расчёта и округления итог может отличаться. Порция равна значению на 100 г, умноженному на массу в граммах и делённому на 100.</p>
- <p>План делит окно питания на равные промежутки. Цель для каждого варианта — уложиться в ±5% энергии и ±10% белка. Уточните результат через 2–3 недели по дневнику.</p>`)
+ <p>План делит окно питания на равные промежутки. Для готовых блюд без ваших добавок цель — уложиться в ±5% энергии и ±10% белка. Уточните результат через 2–3 недели по дневнику.</p>`)
 }
 const cols=v=>['p','f','c','k'].map(k=>`<td>${num(k==='k'?Math.round(v[k]):v[k])}</td>`).join('');
 const thead='<th>Б, г</th><th>Ж, г</th><th>У, г</th><th>ккал</th>';
@@ -792,26 +841,251 @@ function recipe(r){
 
  <table class="foodtable"><thead><tr><th>Продукт, г</th>${thead}</tr></thead><tbody>${r.items.map(it=>`<tr><td>${F[it.id].name}<small>${it.g} г · ${F[it.id].unit}</small></td>${cols(it)}</tr>`).join('')}</tbody><tfoot><tr><td>${weight(r)} г</td>${cols(r)}</tr></tfoot></table>
  <h3>Как приготовить</h3><ol>${m.steps.map(s=>'<li>'+s+'</li>').join('')}</ol>
- <small>Вес ингредиентов до приготовления.</small></details>`
+ <small>Взвешивайте продукты в том виде, который указан в таблице.</small></details>`
+}
+// Saved food entries belong to one person and a calendar date, independent of the recipe variant.
+function checkPantry(s){
+ if(s.pantry===undefined)s.pantry=[];
+ if(s.plates===undefined)s.plates={};
+ if(s.solo===undefined)s.solo={};
+ if(!Array.isArray(s.pantry)||s.pantry.length>1500)return false;
+ const ids=new Set(Object.keys(F));
+ for(const x of s.pantry){
+  if(!x||typeof x.id!=='string'||!/^food[a-z0-9]{5,32}$/.test(x.id)||ids.has(x.id)||typeof x.name!=='string'||!x.name.trim()||x.name.length>80||!validLabel(x))return false;
+  ids.add(x.id)
+ }
+ const daily=(obj,fn)=>obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).length<=5000&&Object.entries(obj).every(([d,v])=>api.dateOK(d)&&fn(v));
+ return daily(s.solo,v=>v===true)&&daily(s.plates,rows=>Array.isArray(rows)&&rows.length<=100&&rows.every(r=>r&&ids.has(r.id)&&Number.isFinite(r.g)&&r.g>0&&r.g<=5000&&Number.isInteger(r.slot)&&r.slot>=0&&r.slot<6))
+}
+function validLabel(x){
+ return ['p','f','c','k'].every(k=>Number.isFinite(x[k])&&x[k]>=0&&x[k]<=(k==='k'?950:100))&&x.p+x.f+x.c<=101
+}
+function foodById(id){return own(F,id)?F[id]:data.pantry.find(x=>x.id===id)}
+function serving(f,g){return Object.fromEntries(['k','p','f','c'].map(k=>[k,f[k]*g/100]))}
+function burn(d,w=session(d)){
+ return api.expenditure(p,stopped()?{stopped:true}:w,data.coach[block+'-'+week+'-'+d],data.tracks[wday(d)])
+}
+function targetFor(e){
+ return plan.targets&&!e.limit?api.targets(p,data.change,e.k):null
+}
+function burnCaption(e){
+ return e.skip?'Пропуск · 0 ккал':e.incomplete&&!e.parts.length?'Уточните длительность':e.limit?'Проверьте объём занятия':e.parts.length?'Тренировка ≈ '+e.k+' ккал': 'Без тренировки'
+}
+function energyStrip(w){
+ const e=burn(day,w),t=targetFor(e);
+ return `<button type="button" class="energyLink" data-act="tab" data-value="food">${glyph('pulse')}<span>${burnCaption(e)}<small>${t?'Цель питания · '+num(t.k)+' ккал':'Моё меню и продукты'}</small></span>${icon('arrow')}</button>`
+}
+function budgetDetails(e,t){
+ return simpleInfo('Как считаем расход',`${e.parts.map(b=>`<div class="energyPart"><span>${esc(b.name)}<small>${num(b.min)} мин · ${num(b.met)} MET</small></span><b>≈ ${num(b.k)} ккал</b></div>`).join('')}
+ <p>Оценка сверх покоя. Для каждого движения берём (MET − 1) × ${num(p.weight)} кг × минуты ÷ 60. MET показывает, во сколько раз движение энергозатратнее покоя.</p>
+ <p>Считаем примерно по 4 секунды на повтор, по 6 на дыхательный цикл. Паузы и переходы не считаем. Удержания и кардио берём по времени. Смена веса сама по себе не показывает расход.</p>
+ <p>В расчёте плана остаются все движения, кроме пропущенных. Для ручных записей берём 3 MET, при пустом поле подходов считаем один. Без длительности или повторений расход не учитываем.</p>
+ ${t?'<p>Активность в анкете укажите без зала, чтобы не посчитать тренировку дважды. Калории в меню пересчитываются по плану дня. Запись съеденного в дневнике не меняется.</p>':''}
+ <a target="_blank" rel="noreferrer" href="https://pacompendium.com/conditioning-exercise/">Справочник активности · 2024</a>`,'pulse')
+}
+function plateDay(d=foodDay,alt=data.choice[d]||0){
+ const date=wday(d),e=burn(d),t=targetFor(e);
+ const result=!t?null:e.k?api.resizeDay(p,t,d,plan.menu?.week?.[d]):plan.menu;
+ const options=result?.week?.[d],auto=options?.[alt],standalone=!!data.solo[date]||!auto;
+ const added=(data.plates[date]||[]).map((row,index)=>{
+   const f=foodById(row.id);return {...row,index,food:f,...serving(f,row.g)}
+ });
+ const base=standalone?[]:auto.meals,all=[...base.flatMap(r=>r.items),...added.filter(a=>!excludedFood(a.id))];
+ const error=e.limit?'Проверьте объём занятия. Автоматический расчёт порций приостановлен.':plan.diet?.[0]||result?.error||(plan.stop.length?'Доступен ручной подсчёт. Согласуйте рацион со специалистом.':'');
+ return {date,d,e,t,alt,auto,options,standalone,added,base,all,totals:api.macros(all),error}
+}
+const foodSearchBar=()=>`<div class="findFoods"><label>${glyph('search')}<input type="search" aria-label="Найти блюдо или продукт" id="foodSearch" placeholder="Блюдо или продукт"></label>${toolButton('newFood','plus','Свой продукт')}</div><div id="foodHits"></div>`;
+const pantryBar=()=>`<div class="actions">${toolButton('source','fresh','Продукты · '+(Object.keys(F).length+data.pantry.length))}${toolButton('newFood','plus','Свой продукт')}</div>`;
+const mealLabels=['Завтрак','Обед','Ужин','Перекус','Перекус 2','Перекус 3'];
+function groupMealLabel(n){
+ const span=(api.clock(p.to)-api.clock(p.from)+1440)%1440;
+ const t=(api.clock(p.from)+Math.round(n*span/(p.meals-1)))%1440;
+ const cap={3:'012',4:'0132',5:'03142',6:'031452'}[p.meals];
+ return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')+' · '+mealLabels[+cap[n]]
+}
+function extrasView(q){
+ const sections=Array.from({length:p.meals},(_,i)=>{
+  const rows=q.added.filter(v=>Math.min(p.meals-1,v.slot)===i);
+  if(!rows.length&&!q.standalone)return '';
+  return `<div class="plateSection"><div class="line"><b>${groupMealLabel(i)}</b>${toolButton('pickFood','plus','Добавить',i,'link')}</div>
+  ${rows.map(r=>`<button type="button" class="portionEntry" data-act="editFood" data-value="${r.index}"><span>${excludedFood(r.id)?'Исключено · ':''}${esc(r.food.name)} · ${num(r.g)} г<small>Б ${num(r.p)} · Ж ${num(r.f)} · У ${num(r.c)} г</small></span><b>${num(Math.round(r.k))} ккал</b>${glyph('edit')}</button>`).join('')}</div>`
+ }).join('');
+ return sections?`<article class="card"><h2>${q.standalone?'Мои приёмы пищи':'Добавлено к рациону'}</h2>${sections}</article>`:''
+}
+function mealBalance(q){
+ const m=q.totals,diff=q.t?Math.round(q.t.k-m.k):0;
+ const cap=q.t?(Math.abs(diff)<=5?'Меню близко к цели':diff>0?'До цели '+num(diff)+' ккал':'Выше цели на '+num(-diff)+' ккал'):'По продуктам за день';
+ return `<article class="card mealBalance"><div class="line"><h2>${q.t?'Цель '+num(q.t.k)+' ккал':'Моё меню'}</h2>${glyph('meal')}</div>
+ ${q.t?`<div class="kcalBar"><i style="width:${Math.min(100,100*m.k/q.t.k)}%"></i></div>`:''}<small>${cap}</small>
+ ${macros(m)}${q.t?`<small>Цель в граммах · Б ${num(q.t.p)} · Ж ${num(q.t.f)} · У ${num(q.t.c)}</small>`:''}
+ ${q.auto?`<div class="actions">${toolButton('soloFood',q.standalone?'reset':'edit',q.standalone?'Вернуть готовые блюда':'Собрать своё меню','','link')}</div>`:''}
+ </article>`
 }
 function food(){
- const alt=data.choice[foodDay]||0,m=plan.menu?.week?.[foodDay][alt];
- const h=heading('План на неделю','Питание');
- if(!m)return h+note(esc(plan.menu?.error||plan.diet.join(' ')),'warn')+formula()+primary('edit','Проверить анкету');
- return `${h}${strip(true)}<div class="line"><h2>${dayNames[foodDay]}</h2>${button('shop',icon('cart')+' Покупки')}</div>
- <div class="switch">${[0,1].map(n=>button('choice','Рацион '+(n?'Б':'А'),n,n===alt?'chosen':'')).join('')}</div>
- <article class="card"><small>Цель · ${num(plan.targets.k)} ккал и ${num(plan.targets.p)} г белка</small>${macros(m)}
- <table class="foodtable"><thead><tr><th>Время и блюдо</th>${thead}</tr></thead><tbody>${m.meals.map(r=>`<tr><td><button class="dishlink" data-act="dish" data-value="${r.id}"><b>${r.time} · ${weight(r)} г</b>${meals[r.id].name}</button></td>${cols(r)}</tr>`).join('')}</tbody><tfoot><tr><td>Итого</td>${cols(m)}</tr></tfoot></table>
- <small>Б — белки · Ж — жиры · У — углеводы</small></article>
- ${p.allergies.length?note('Аллергены из анкеты исключены по справочнику. Состав и следы аллергенов на упаковках проверяйте отдельно.','warn'):''}
- <h2>Рецепты</h2>${m.meals.map(recipe).join('')}
- ${formula()}${toolButton('source','fresh','Продукты')+jump('diary','Дневник')}`
+ const q=plateDay(),m=q.auto;
+ return `<div class="line mealHeading"><h1>Питание</h1>${toolButton('shop','cart','Покупки')}</div>
+ ${strip(true)}<div class="line"><b>${dayNames[foodDay]}, ${nice(q.date)}</b><span>Цикл ${block} · Неделя ${week}</span></div>
+ <div class="burnRow">${glyph('pulse')}<b>${burnCaption(q.e)}</b>${toolButton('tab','workout','Занятие','workout','link')}</div>
+ ${q.e.incomplete?'<small>У части упражнений нет времени или повторений.</small>':''}
+ ${foodSearchBar()}
+ ${q.error?note(esc(q.error),'warn'):''}
+ ${!q.standalone?`<div class="switch">${[0,1].map(n=>button('choice','Рацион '+(n?'Б':'А'),n,n===q.alt?'chosen':'')).join('')}</div>`:''}
+ ${mealBalance(q)}
+ ${q.added.some(a=>excludedFood(a.id))?note('Среди ваших порций есть исключённые продукты. В итог и покупки они не входят.','warn'):''}
+ ${q.added.length?'<small>Свои порции добавляются к готовым блюдам за эту дату. Их вес можно изменить.</small>':''}
+ ${p.allergies.length?note('Сверяйте состав и следы аллергенов на упаковке. Продукты, добавленные вручную, проверяйте сами.','warn'):''}
+ ${q.standalone?'':`<article class="card"><div class="line"><h2>Готовые блюда</h2>${toolButton('pickFood','plus','Продукт',0,'link')}</div>
+ <table class="foodtable"><thead><tr><th>Время и блюдо</th>${thead}</tr></thead><tbody>${m.meals.map(r=>`<tr><td><button class="dishlink" data-act="dish" data-value="${r.id}"><b>${r.time} · ${weight(r)} г</b>${meals[r.id].name}</button></td>${cols(r)}</tr>`).join('')}</tbody><tfoot><tr><td>Блюда</td>${cols(m)}</tr></tfoot></table>
+ <small>Б — белки · Ж — жиры · У — углеводы</small></article>`}
+ ${extrasView(q)}
+ <div class="actions">${toolButton('source','fresh','Продукты · '+(Object.keys(F).length+data.pantry.length))}${q.date<=today()&&q.all.length?toolButton('saveMeals','check','В дневник'):''}</div>
+ ${!q.standalone?'<h2>Рецепты</h2>'+m.meals.map(recipe).join(''):''}
+ ${budgetDetails(q.e,q.t)}${formula(q.t,q.e)}${jump('diary','Дневник')}`
 }
 function shopping(){
- const bag=api.shopping(plan.menu.week,data.choice);
- modal('Покупки на неделю',`<p>Вес без очисток, упаковки и жидкости в консервах.</p>
- <div class="shopping">${Object.keys(bag).sort((a,b)=>F[a].name.localeCompare(F[b].name,'ru')).map(k=>`<label class="tick"><input type="checkbox"><span>${F[k].name}<small>${F[k].unit}</small></span><b>${num(bag[k])} г</b></label>`).join('')}</div>`)
+ const bag=new Map();let incomplete=0;
+ for(let d=0;d<7;d++){
+  const q=plateDay(d);if(!q.all.length)incomplete++;
+  for(const a of q.all)bag.set(a.id,(bag.get(a.id)||0)+a.g)
+ }
+ modal('Покупки на неделю',`<p>${nice(wday(0))} – ${nice(wday(6))}</p>${incomplete?'<small>Дней без меню — '+incomplete+'</small>':''}
+ <div class="shopping">${[...bag.keys()].sort((a,b)=>foodById(a).name.localeCompare(foodById(b).name,'ru')).map(k=>{const f=foodById(k);return `<label class="tick"><input type="checkbox"><span>${esc(f.name)}<small>${esc(own(F,k)?f.unit:'Свой продукт')}</small></span><b>${num(bag.get(k))} г</b></label>`}).join('')}</div>`)
 }
+
+let portionSlot=0,searchMeals=[];
+function foodTerms(name){
+ const clean=x=>fold(x).replace(/[^а-яa-z0-9]+/g,' ').trim();
+ return clean(name).split(' ').map(v=>{
+  if(/^кур(иц|ин|ят)/.test(v))return 'кур';
+  if(/^говя/.test(v))return 'говя';
+  if(/^свин/.test(v))return 'свин';
+  if(/^инд(юш|ей)/.test(v))return 'инд';
+  if(/^греч/.test(v))return 'греч';
+  if(/^овся/.test(v))return 'овся';
+  if(/^семг|^лосос/.test(v))return 'лосос';
+  if(/^фисташ/.test(v))return 'фисташ';
+  if(/^помидор|^томат/.test(v))return 'томат';
+  if(/^спагетти|^паст[ау]$|^макарон/.test(v))return 'макарон';
+  if(/^яйц|^яиц/.test(v))return 'яйц';
+  if(/^груд/.test(v))return 'груд';
+  return v.length>4?v.replace(/(ые|ая|ой|ое|ую|ый|ие|ов|а|у|ы|и|о)$/,''):v
+ }).filter(Boolean)
+}
+function matchFood(name,terms){
+ const words=foodTerms(name);
+ return terms.every(t=>words.some(w=>w.startsWith(t)))
+}
+function category(k,f){
+ if(!own(F,k))return 'Мои продукты';
+ if(f.category)return f.category;
+ if(f.tags.includes('meat'))return 'Мясо и птица';
+ if(f.tags.includes('fish'))return 'Рыба и морепродукты';
+ if(f.tags.some(t=>t==='egg'||t==='milk'))return 'Молочное и яйца';
+ if(['kiwi','apple','berry','pear','orange','avo','straw'].includes(k))return 'Фрукты и ягоды';
+ if(['oil','sun','seeds','flax','peanut','walnut','pepita'].includes(k))return 'Орехи и масла';
+ if(['oats','rice','millet','quinoa','bulgur','pasta','cous','bread','crisp','lentil','chickpea','beans','whitebean','tofu','tempeh','edam','soya','gluten','buck'].includes(k))return 'Гарниры и хлеб';
+ return 'Овощи и зелень'
+}
+function pantryItems(){
+ return [...data.pantry.map(f=>[f.id,f]),...Object.entries(F)]
+}
+function renderFoods(query,mini=false){
+ const q=foodTerms(query),box=mini?$('#foodHits'):$('#foundFoods');
+ if(!box)return;
+ if(mini&&!q.length){box.innerHTML='';return}
+ const cat=mini?'':$('#foodGroup').value;
+ const all=pantryItems().filter(([k,f])=>(!cat||category(k,f)===cat)&&matchFood(f.name+(k==='chicken'?' филе курицы':''),q));
+ const hit=all.slice(0,mini?3:all.length).map(([k,f])=>`<button type="button" class="foodResult" data-act="weigh" data-value="${k}"><span><b>${esc(f.name)}</b><small>${excludedFood(k)?'Исключено · ':''}${own(F,k)?f.unit:'Свой продукт'} · Б ${num(f.p)} · Ж ${num(f.f)} · У ${num(f.c)}</small></span><b>${num(f.k)} ккал</b>${glyph('plus')}</button>`).join('');
+ let recipes='',matches=0;
+ if(mini){
+  if(!searchMeals.length)for(let d=0;d<7;d++){
+   const a=plateDay(d);if(!a.options||a.standalone)continue;
+   a.options.forEach((v,i)=>v.meals.forEach(r=>searchMeals.push({d,i,r})))
+  }
+  const found=searchMeals.filter(({r})=>matchFood(meals[r.id].name+' '+r.items.map(x=>F[x.id].name).join(' '),q));
+  matches=found.length;
+  recipes=found.length?'<h3>В меню на неделю</h3>'+found.map(({d,i,r})=>`<button type="button" class="menuHit" data-act="viewRecipe" data-value="${d}-${i}-${r.id}"><span>${meals[r.id].name}<small>${days[d]}, ${nice(wday(d))} · ${i?'Б':'А'} · ${r.time} · ${Math.round(r.k)} ккал</small></span>${icon('arrow')}</button>`).join(''):'';
+ }
+ box.innerHTML=`<div class="foodMatches">${matches?'<div class="line"><small>Продукты · '+all.length+'</small>'+button('jumpRecipes','В меню · '+matches+' ↓','','link')+'</div>':''}<small>${all.length?'На 100 г'+(matches?'':' · '+all.length):'Продукт не найден'}</small>${hit}${mini&&all.length>3?button('allHits','Все совпадения · '+all.length):''}${recipes}${!all.length?toolButton('newFood','plus','Добавить свой продукт'):''}</div>`
+}
+function showPantry(slot=0,query=''){
+ portionSlot=slot;
+ const cats=['Мои продукты',...new Set(Object.entries(F).map(([k,f])=>category(k,f)))];
+ modal('Продукты',`<div class="findFoods"><label>${glyph('search')}<input id="pantryQuery" type="search" aria-label="Поиск продукта" placeholder="Курица, рис, яблоко" value="${esc(query)}"></label>${toolButton('newFood','plus','Свой продукт')}</div>
+ <select id="foodGroup" aria-label="Категория"><option value="">Все категории</option>${cats.map(c=>'<option>'+c+'</option>').join('')}</select>
+ <div id="foundFoods"></div>`);
+ renderFoods(query)
+}
+function newProduct(name){
+ modal('Новый продукт',`<form id="productLabel"><small>С упаковки на 100 г</small>${input('title','Название','text',name,'required placeholder="Например, сырники"')}
+ <div class="fields">${[['p','Белки, г'],['f','Жиры, г'],['c','Углеводы, г'],['k','Ккал с этикетки']].map(([key,title])=>input(key,title,'text','',`inputmode="decimal" ${key==='k'?'placeholder="Авто"':'required placeholder="0"'}`)).join('')}</div>
+ <div id="portionPreview" aria-live="polite"></div><small>Если калории не указаны, умножим белки и углеводы на 4, жиры на 9.</small>
+ ${submit('Сохранить продукт')}</form>`)
+}
+function decimal(v){
+ const a=String(v??'').trim();
+ return /^\d{1,5}([.,]\d{1,3})?$/.test(a)?Number(a.replace(',','.')):NaN
+}
+function readLabel(f){
+ const fd=new FormData(f),name=fd.get('title').trim();
+ const [p,fat,c]=['p','f','c'].map(k=>decimal(fd.get(k)));
+ const k=fd.get('k').trim()?decimal(fd.get('k')):api.round(4*p+9*fat+4*c);
+ return {name,p,f:fat,c,k}
+}
+function previewLabel(form,saveNow=false){
+ const label=readLabel(form);
+ if(!validLabel(label)||label.k===0&&label.p+label.f+label.c>0)return el('#portionPreview','<small>Проверьте значения на 100 г. Введите 0, если компонента нет.</small>');
+ el('#portionPreview',macros(label));
+ if(!saveNow)return;
+ if(!label.name||label.name.length>80)return el('#portionPreview','Введите название до 80 символов.');
+ if(data.pantry.length>=1500)return el('#portionPreview','В профиле уже 1 500 своих продуктов.');
+ const dup=data.pantry.find(x=>fold(x.name)===fold(label.name));
+ if(dup)return el('#portionPreview','Название уже есть. Уточните марку или жирность.');
+ const id='food'+uid();data.pantry.unshift({...label,id});save();render(false);weigh(id,-1,true)
+}
+function excludedFood(id){
+ if(!own(F,id))return false;
+ const f=F[id];
+ return p.dislike.includes(id)||f.tags.some(t=>p.allergies.includes(t)||(p.diet!=='all'&&['meat','fish'].includes(t))||(p.diet==='fast'&&['milk','egg'].includes(t)))||p.allergies.includes('seeds')&&id==='sun'
+}
+function weigh(id,index=-1,created=false){
+ const date=wday(foodDay),prev=data.plates[date]?.[index],f=foodById(id);
+ if(!f)return;
+ const known=own(F,id),warn=excludedFood(id);
+ const source=known?`<a target="_blank" rel="noreferrer" href="${f.url||'https://fdc.nal.usda.gov/food-details/'+f.fdc+'/nutrients'}">${f.fdc?'USDA · '+f.fdc:'Справочник'}</a>`:'По вашей этикетке';
+ modal(esc(f.name),`<form id="weighFood" data-id="${id}" data-index="${index}">
+ ${created?note('Сохранено в «Мои продукты».'):''}<small>${source} · на 100 г · ${num(f.k)} ккал</small>
+ ${warn?note('Входит в ваши исключения. Выберите другой продукт.','warn'):p.allergies.length?note('Сверьте аллергены на этикетке. Состав продукта может отличаться.','warn'):''}
+ ${input('grams','Вес, г'+(known?' · '+f.unit:''),'text',prev?.g??100,'inputmode="decimal" required')}
+ <div id="portionPreview" aria-live="polite"></div>
+ ${select('slot',dayNames[foodDay]+', '+nice(date),Object.fromEntries(Array.from({length:p.meals},(_,n)=>[n,groupMealLabel(n)])),Math.min(p.meals-1,prev?.slot??portionSlot))}
+ <div class="actions">${warn?'':submit(prev?'Сохранить порцию':'Добавить в меню')}${prev?toolButton('dropFood','trash','Убрать',index,'danger'):button('source','К продуктам')}</div></form>`);
+ previewWeight($('#weighFood'))
+}
+function previewWeight(f,store=false){
+ const id=f.dataset.id,index=Number(f.dataset.index),g=decimal(f.elements.grams.value),slot=Number(f.elements.slot.value);
+ if(!(g>0&&g<=5000))return el('#portionPreview','Укажите вес больше 0 и до 5 000 г.');
+ el('#portionPreview',macros(serving(foodById(id),g)));
+ if(!store||excludedFood(id))return;
+ const rows=data.plates[wday(foodDay)]??=[];
+ if(index<0&&rows.length>=100)return el('#portionPreview','Уже 100 порций на эту дату.');
+ rows[index<0?rows.length:index]={id,g,slot};finishPlate('Порция добавлена в меню')
+}
+function finishPlate(msg){
+ dialog.close();tab='food';day=foodDay;const ok=save();render();if(ok)message(msg)
+}
+function mealsToLog(){
+ const q=plateDay();
+ if(q.date>today()||!q.all.length)return;
+ if(Object.values(q.totals).some(v=>v>20000))return message('Проверьте размер порций.');
+ const prev=data.diary.find(x=>x.date===q.date);
+ if(!confirm((prev?'Заменить запись питания за ':'Записать как съеденное за ')+nice(q.date)+' · '+num(q.totals.k)+' ккал?'))return;
+ const desc=[...q.base.map(x=>meals[x.id].name),...q.added.filter(x=>!excludedFood(x.id)).map(x=>x.food.name+' '+num(x.g)+' г')].join(', ').slice(0,300);
+ data.diary=data.diary.filter(x=>x!==prev);data.diary.push({date:q.date,desc,...q.totals});
+ if(save())message('Питание записано в дневник')
+}
+
+
 const newer=(a,b)=>b.date.localeCompare(a.date);
 const mean=(arr,k)=>arr.reduce((s,v)=>s+v[k],0)/arr.length;
 function trend(){
@@ -904,7 +1178,7 @@ function diary(){
  ${progressPanel()}${history()}
  <article class="card"><h2>Вес, кг</h2>${data.mass.slice().sort(newer).map(l=>`<div class="logline"><span>${nice(l.date,true)}</span><b>${num(l.kg)} кг</b>${button('delMass','Убрать',l.date,'link')}</div>`).join('')}
  ${toolButton('mass','scale','Записать вес')}${trend()}</article>
- <article class="card"><h2 class="hasIcon">${icon('meal')} Питание</h2>${avg?`<p>Среднее за ${data.diary.length} дн.</p>${macros(avg)}${plan.targets?'<p>Цель на день '+num(plan.targets.k)+' ккал и '+num(plan.targets.p)+' г белка. Сравните с привычными порциями.</p>':''}`:''}
+ <article class="card"><h2 class="hasIcon">${icon('meal')} Питание</h2>${avg?`<p>Среднее за ${data.diary.length} дн.</p>${macros(avg)}${plan.targets?'<p>Без тренировки '+num(plan.targets.k)+' ккал и '+num(plan.targets.p)+' г белка. Сравните с привычными порциями.</p>':''}`:''}
  ${toolButton('intake','plus','Добавить день')}${data.diary.slice().sort(newer).map(f=>`<div class="logline"><b>${nice(f.date,true)}</b>${button('intake','Изменить',f.date,'link')+button('delIntake','Убрать',f.date,'link')}</div>${esc(f.desc)}${macros(f)}`).join('')}</article>`
 }
 const dateField=v=>input('date','Дата записи','date',v,'required max="'+today()+'"');
@@ -1013,6 +1287,7 @@ function modal(title,html){
  if(!dialog.open)dialog.showModal();dialog.scrollTop=0
 }
 function render(up=true){
+ searchMeals=[];portionSlot=0;
  if(!temporary)$('#toast').textContent='';
  const blocked=plan?.stop.length;
  el('#who',damaged||draft?'':p?button('people','<span class="avatar">'+esc(label().slice(0,1).toUpperCase())+'</span><span class="personname">'+esc(label())+'</span><small class="srTxt">Сменить</small>'+icon('swap'),'','selector'):'');
@@ -1036,6 +1311,7 @@ document.addEventListener('invalid',e=>{
  }
 },true);
 document.addEventListener('change',e=>{
+ if(e.target.id==='foodGroup')renderFoods($('#pantryQuery').value);
  if(e.target.name==='loadGraph'){trackExercise=e.target.selectedOptions[0].textContent;el('#chartBody',graphContent());$('[name=loadGraph]').focus({preventScroll:true});return}
  if(e.target.id==='groupFilter')return filterLibrary();
  if(e.target.name==='goal'&&draft){draft.goal=e.target.value;draft.percent=({gain:7,keep:0,loss:15})[draft.goal];if($('#percent'))el('#percent',percentSelect())}
@@ -1057,12 +1333,12 @@ document.addEventListener('click',e=>{
  if(muscle&&draft&&step===2){let k=muscle.dataset.muscle;prioritize(k,((draft.priorities[k]||0)+1)%3);return}
  const a=e.target.closest('[data-act]');if(!a)return;
  const {act,value:v}=a.dataset,n=Number(v);
- if(plan?.stop?.length&&!draft&&['catalog','chooseMore','makeExercise','addFromBook','cardioChoice','log','swap','swapTo','zoom','tuneAdd','adjust','intake','mass','source','shop'].includes(act))return;
+ if(plan?.stop?.length&&!draft&&['catalog','chooseMore','makeExercise','addFromBook','cardioChoice','log','swap','swapTo','zoom','tuneAdd','adjust'].includes(act))return;
  switch(act){
- case 'install':return modal('Установка на телефон',`<small>Мой план · Версия 1.4.1</small><p>Вы уже в приложении. Закройте это окно, чтобы вернуться. «План офлайн» означает, что можно открыть план и без интернета. Когда сохранятся картинки, появится «Офлайн готов».</p>${button('close','Вернуться в приложение')}${globalThis.BUNDLED?note('Это копия для просмотра. Для установки откройте HTTPS-ссылку на приложение.'):note(ready?(artOffline?'Приложение и картинки сохранены для работы без сети.':'План доступен без интернета. Чтобы сохранить картинки, оставьте страницу открытой с включённым интернетом. Если картинки не появились, обновите страницу.'):'Откройте страницу по HTTPS при включённом интернете и дождитесь отметки «Офлайн готов».')}<h3>iPhone</h3><p>Откройте сайт в Safari. Нажмите «Поделиться», затем «На экран Домой». Если есть пункт «Открывать как веб-приложение», включите его. Нажмите «Добавить».</p><h3>Android</h3><p>В Chrome откройте меню ⋮, выберите «Добавить на главный экран» и «Установить». Запустите с иконки при включённом интернете, затем попробуйте без сети.</p><p>Сначала установите, затем заполните анкету. Браузер и установленная копия могут хранить записи отдельно.</p>`);
+ case 'install':return modal('Установка и версия',`<small>Мой план · Версия 1.5.0</small><p>«План офлайн» означает, что можно открыть план и без интернета. Когда сохранятся картинки, появится «Офлайн готов».</p>${button('close','Вернуться в приложение')}${globalThis.BUNDLED?note('Это копия для просмотра. Для установки откройте HTTPS-ссылку на приложение.'):note(ready?(artOffline?'Приложение и картинки сохранены для работы без сети.':'План доступен без интернета. Чтобы сохранить картинки, оставьте страницу открытой с включённым интернетом. Если картинки не появились, обновите страницу.'):'Откройте страницу по HTTPS при включённом интернете и дождитесь отметки «Офлайн готов».')}<h3>iPhone</h3><p>Откройте сайт в Safari. Нажмите «Поделиться», затем «На экран Домой». Если есть пункт «Открывать как веб-приложение», включите его. Нажмите «Добавить».</p><h3>Android</h3><p>В Chrome откройте меню ⋮, выберите «Добавить на главный экран» и «Установить». Запустите с иконки при включённом интернете, затем попробуйте без сети.</p><p>В разных браузерах профили хранятся отдельно. Для переноса выберите «Копия профиля», затем «Из копии» на другом устройстве.</p>`);
  case 'about':return modal('Как работает план',`<p>Приложение для взрослых. Анкета использует общие принципы предварительной оценки ACSM и PAR-Q+. Это не официальный опросник и не медицинский допуск.</p><p>Порядок упражнений зависит от приоритетов. Время и ограничения могут сократить объём. Сначала освойте технику. При изменении самочувствия прекратите занятие и обновите анкету до следующей тренировки.</p><p>ВОЗ рекомендует взрослым ориентироваться на 150–300 минут умеренной активности в неделю и силовую нагрузку минимум дважды. При отсутствии противопоказаний добавляйте привычную ходьбу постепенно. Это ориентир, а не требование выполнить всё сразу.</p><p>Расход и порции приблизительны. В меню не оцениваются все витамины и минералы. Справочник продуктов показывает способ взвешивания. Учитывайте состав на упаковке.</p><p>Иллюстрации показывают общий вид движения. Смотрите на подсказки к своему варианту. Выбирайте вес с тренером.</p><p><a target="_blank" rel="noreferrer" href="https://github.com/MarvinNazari/exercise-images">Изображения упражнений · CC0</a></p><p>Расчёты выполняются на устройстве. Ссылки ниже требуют интернета.</p><p><a target="_blank" rel="noreferrer" href="https://www.who.int/europe/news-room/fact-sheets/item/physical-activity">ВОЗ</a> · <a target="_blank" rel="noreferrer" href="https://acsm.org/wp-content/uploads/2026/03/Resistance-Training-Position-Stand-infographic.pdf">ACSM</a> · <a target="_blank" rel="noreferrer" href="https://pubmed.ncbi.nlm.nih.gov/2305711/">Миффлин и соавторы</a> · <a target="_blank" rel="noreferrer" href="https://fdc.nal.usda.gov/">USDA</a> · <a target="_blank" rel="noreferrer" href="https://github.com/yuhonas/free-exercise-db">Free Exercise DB</a></p>`);
  case 'home':if(draft)return;tab='home';if(p)resetDate();break;
- case 'tab':tab=v;if(v==='home')resetDate();break;
+ case 'tab':tab=v;if(v==='food')foodDay=day;if(v==='home')resetDate();break;
  case 'people':return peoplePanel();
  case 'person':return switchTo(n);
  case 'rename':{
@@ -1089,7 +1365,8 @@ document.addEventListener('click',e=>{
    updateConditions()
   }return
  }
- case 'healthEdit':adding=false;nickname=label();draft=JSON.parse(JSON.stringify(p));step=1;draft.healthChecked=draft.confirm=false;break;
+ case 'healthEdit':adding=false;nickname=label();draft=JSON.parse(JSON.stringify(p));step=1;draft.healthChecked=draft.confirm=false;render();
+  {const field=$('#survey').elements.cleared;if(!field.closest('label').hidden){field.scrollIntoView({block:'center'});field.focus({preventScroll:true})}}return;
 
  case 'priority':return prioritize(v.slice(0,-1),Number(v.slice(-1)));
  case 'close':return dialog.close();
@@ -1106,9 +1383,17 @@ document.addEventListener('click',e=>{
  case 'day':day=foodDay=n;return render(false);
  case 'week':week=n;return render(false);
  case 'block':block=n;return render(false);
- case 'next':for(let i=0;i<7;i++){day++;if(day===7){day=0;week++;if(week>5){week=1;block=block===1?2:1}}if(training(day))break}break;
+ case 'next':for(let i=0;i<7;i++){day++;if(day===7){day=0;week++;if(week>5){week=1;block=block===1?2:1}}if(training(day))break}foodDay=day;break;
+ case 'courseDose':{
+  const f=$('#editMovement'),dose=courseDose(itemById(v),session());
+  if(!dose||!f||f.dataset.id!==v)return;
+  for(const [key,val] of Object.entries({sets:3,amount:dose.amount,rest:60,warmReps:dose.warm,kg:''}))if(f.elements[key])f.elements[key].value=val;
+  f.elements.sets.focus();return
+ }
  case 'editMove':return editMovement('strength',v);
  case 'editCardio':return editMovement('cardio','');
+ case 'coachLibrary':return coachLibrary();
+ case 'coachPick':return editMovement('coach','new',v);
  case 'coachEdit':return editMovement('coach',v);
  case 'showOrder':e.preventDefault();return $('#movementOrder').scrollIntoView({block:'end'});
  case 'shift':return moveRow(n);
@@ -1122,11 +1407,25 @@ document.addEventListener('click',e=>{
  case 'log':return logDialog();
  case 'review':if(!confirm('Врач повторно разрешил заниматься, а все ограничения обновлены в анкете? При текущей боли не продолжайте.'))return;
   data.logs.filter(l=>l.pain>=4).forEach(l=>l.reviewed=true);save();break;
- case 'foodday':foodDay=n;return render(false);
+ case 'foodday':day=foodDay=n;return render(false);
  case 'choice':data.choice[foodDay]=n;save();return render(false);
  case 'dish':{const d=document.getElementById(v);d.open=true;d.scrollIntoView({block:'start'});return}
  case 'shop':return shopping();
- case 'source':return modal('Справочник на 100 г',`<p>Б — белки, Ж — жиры, У — углеводы. Ссылки откроют карточку USDA FoodData Central или таблицу для гречки.</p><table class="foodtable"><thead><tr><th>Ингредиент</th>${thead}</tr></thead><tbody>${Object.values(F).sort((a,b)=>a.name.localeCompare(b.name,'ru')).map(f=>`<tr><td><a href="${f.url||'https://fdc.nal.usda.gov/food-details/'+f.fdc+'/nutrients'}" target="_blank" rel="noreferrer">${f.name}</a><small>${f.unit} · ${f.fdc||'Скурихин'}</small></td>${cols(f)}</tr>`).join('')}</tbody></table>`);
+ case 'source':return showPantry();
+ case 'pickFood':return showPantry(n);
+ case 'jumpRecipes':return $('#foodHits h3')?.scrollIntoView({block:'center'});
+ case 'allHits':return showPantry(0,$('#foodSearch').value);
+ case 'newFood':return newProduct(($('#pantryQuery')||$('#foodSearch'))?.value||'');
+ case 'weigh':return weigh(v);
+ case 'editFood':return weigh(data.plates[wday(foodDay)][n].id,n);
+ case 'dropFood':data.plates[wday(foodDay)].splice(n,1);return finishPlate('Порция убрана');
+ case 'soloFood':{const date=wday(foodDay);if(data.solo[date])delete data.solo[date];else data.solo[date]=true;save();return render(false)}
+ case 'saveMeals':return mealsToLog();
+ case 'viewRecipe':{
+  const [d,i,id]=v.split('-');const q=plateDay(+d,+i);
+  const r=q.base.find(item=>item.id===id);if(!r)return;
+  modal(dayNames[d]+' · Рацион '+(+i?'Б':'А'),recipe(r).replace('<details ','<details open '));return
+ }
  case 'catalog':return library(false);
  case 'chooseMore':return library(true);
  case 'makeExercise':return manualForm();
@@ -1166,7 +1465,7 @@ document.addEventListener('click',e=>{
  if(!candidate.menu?.week)return message('Не удалось подобрать два меню с этой поправкой.');
  const delta=candidate.targets.k-api.build(p,today(),0).targets.k;
  if(n&&Math.abs(delta-n)>1)return message('Поправка выходит за границы расчёта. Выберите меньший шаг.');
- data.change=n;plan=candidate;save();render(false);return message('Новая цель '+plan.targets.k+' ккал. Порции и покупки пересчитаны.')
+ data.change=n;plan=candidate;save();render(false);return message('Без тренировки '+plan.targets.k+' ккал. Порции и покупки пересчитаны.')
  }
  case 'exportAll':return archive(allJSON());
  case 'export':return archive(JSON.stringify({...data,label:label()},null,2));
@@ -1186,6 +1485,8 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('submit',e=>{
  e.preventDefault();const form=e.target;
+ if(form.id==='weighFood')return previewWeight(form,true);
+ if(form.id==='productLabel')return previewLabel(form,true);
  if(form.id==='survey'){
   collect();
   if(step===2&&(!api.dateOK(draft.start)||weekday(draft.start)!==0)){form.elements.start.closest('details').open=true;message('Для начала недели выберите понедельник.');form.elements.start.focus();return}
@@ -1225,7 +1526,7 @@ if(!globalThis.BUNDLED&&'serviceWorker' in navigator){
   ready=true;offlineLabel();
   const pictures=await imagesReady;
   if(pictureCopy&&pictures['129end']&&'caches' in globalThis){
-   const store='personal-plan-pwa:'+registration.scope+':1.4.1';
+   const store='personal-plan-pwa:'+registration.scope+':1.5.0';
    if(await caches.has(store)){
     const c=await caches.open(store),url=new URL('./pictures.json',registration.scope).href;
     if(!await c.match(url))await c.put(url,pictureCopy);
