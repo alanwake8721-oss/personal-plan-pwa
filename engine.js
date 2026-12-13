@@ -216,7 +216,7 @@ globalThis.createPlanner = function createPlanner({conditions:C, exercises:X, fo
     const last=prior[0], sore=last&&(last.pain>0||last.effort>=8);
     const skip=Array.from(new Set(prior.filter(l=>l.pain&&l.exercise).map(l=>l.exercise)));
     const previous=logs.filter(l=>l.plan===p.start&&l.block===block-1&&indexes.includes(l.day));
-    const clearedBlock=block===1||new Set(previous.map(l=>l.date)).size===p.sessions*5&&previous.every(l=>!l.pain&&l.effort<=7);
+    const clearedBlock=block===1||new Set(previous.map(l=>l.date)).size===p.sessions*5&&previous.every(l=>!l.incomplete&&!l.pain&&l.effort<=7);
     const bonus=block>1&&clearedBlock&&!restricted&&!sore?1:0;
     const beginners=p.level==='new'||p.active==='no'||restricted;
     const baseEffort=p.intensity==='easy'?4:p.intensity==='hard'&&!beginners?7:6;

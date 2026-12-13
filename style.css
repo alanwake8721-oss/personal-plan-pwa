@@ -87,3 +87,111 @@ dialog h2,dialog p,.exercise summary,.exercise p,.notice,td,main p{overflow-wrap
 .notice,.exercise summary,.coachline{overflow-wrap:anywhere}
 .toolsJump{display:block;color:#5336ab;font-size:.92rem;font-weight:650;padding:.65rem 0 .2rem}
 #editMovement .editfields .field{margin-bottom:6px}
+:root{--won:#147754;--miss:#b22b48;--todo:#ed972b}
+.weekstrip button:after{width:9px;height:9px}
+.weekstrip button.dot:after,.daykey span:first-child:before{background:var(--todo)}
+.weekstrip button.done:after,.daykey span:nth-child(2):before{background:#1b9b6b}
+.weekstrip button.missed:after,.daykey span:nth-child(3):before{background:#dc3854}
+.weekstrip button.part:after{background:linear-gradient(to right,#1b9b6b 50%,var(--todo) 50%)}
+.weekstrip button[aria-pressed=true]:after{outline:1.5px solid white}
+.weekstrip button[aria-pressed=true]:not(.missed,.part,.done,.dot):after{outline:0}
+.daykey{gap:4px 12px;align-items:center;margin-top:-3px}
+.daykey span:nth-child(3):before{display:inline-block}
+.daykey span:last-child:before{display:none}
+.daykey span{white-space:nowrap}
+.dayTrack{padding:6px 0 15px;outline:none}
+.trackTitle,.markActions,.rowMark,.graphTabs,.weekBars,.barKey,.pickCycle{display:flex;align-items:center}
+.trackTitle{justify-content:space-between;gap:6px;flex-wrap:wrap}
+.trackTitle h3{margin:0}
+.trackTitle strong{font-size:15px}
+.dayTrack.done strong,.historyState.done{color:var(--won)}
+.dayTrack.missed strong,.historyState.missed{color:var(--miss)}
+.historyState.part{color:#855005}
+.seeProgress{font-size:14px;color:var(--violet);padding:4px 0;gap:5px}
+.progressRule{height:6px;border-radius:6px;overflow:hidden;background:#e4e0ef;display:flex}
+.progressRule i:first-child,.meter .done,.barKey .done:before{background:#189467}
+.progressRule i+i,.meter .missed,.barKey .missed:before{background:#d53352}
+.trackNums,.progressPanel .chartDesc{font-size:14px;margin:6px 0 10px;color:var(--sub)}
+.markActions,.rowMark{gap:8px}
+.rowMark{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.markActions button,.rowMark button,#extra-cardio .rowMark button{flex:1;min-height:44px;padding:8px 5px;font-size:15px;border-radius:13px;margin:0}
+.yesMark{background:#e2f5ee;color:#126346}
+.noMark{background:#ffedf1;color:#a02240}
+.markActions .yesMark,.rowMark .yesMark[aria-pressed=true]{background:var(--won);color:white}
+.rowMark .noMark[aria-pressed=true]{background:var(--miss);color:white}
+.undoMark{background:#ebe7f7;color:#423077}
+.exerciseTrack:has(.yesMark[aria-pressed=true]) .index{background:var(--won);color:white}
+.exerciseTrack:has(.noMark[aria-pressed=true]) .index{background:var(--miss);color:white}
+.graphTabs{background:var(--paper);padding:4px;border-radius:16px;gap:3px;margin:12px 0}
+.graphTabs button,.pickCycle button{flex:1;min-height:44px;padding:6px;font-size:14px;letter-spacing:-.15px;color:var(--sub);border-radius:12px}
+.graphTabs button:nth-child(2){flex:1.35}
+.graphTabs button[aria-pressed=true],.pickCycle button[aria-pressed=true]{background:var(--violet);color:white}
+.pickCycle{background:var(--paper);border-radius:12px}
+.pickCycle button{min-width:44px}
+.chartHeadline{margin:8px 0 0;font-size:clamp(21px,5.5vw,28px);font-weight:770;line-height:1.25;letter-spacing:-.6px}
+.weekBars{align-items:flex-end;justify-content:space-between;margin:16px 0 10px;gap:4px}
+.weekBar{flex:1;flex-direction:column;padding:4px 0;border-radius:6px}
+.weekBar:hover{background:#f5f2ff}
+.weekBar small{font-size:13px;white-space:nowrap;font-weight:550;margin:0}
+.weekBar b{font-size:14px;font-variant-numeric:tabular-nums}
+.meter{height:108px;display:flex;width:100%;align-items:flex-end;justify-content:center}
+.meter>span{display:flex;flex-direction:column-reverse;width:min(78%,43px);background:#e8e5f3;overflow:hidden;border-radius:10px 10px 3px 3px}
+.meter .part,.barKey .part:before{background:var(--todo)}
+.barKey{margin:10px 0 14px;gap:6px 14px;flex-wrap:wrap;font-size:13px;color:var(--sub)}
+.barKey span:before{display:inline-block;content:'';height:9px;width:9px;margin-right:5px;border-radius:3px;background:#d9d4e8}
+.weightPlot{display:block;width:100%;max-width:530px;margin:10px auto}
+.weightPlot text{font:600 12px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:var(--sub)}
+.historyRow{border-bottom:1px solid var(--line);padding:10px 0}
+.historyRow p{margin:7px 0}
+.historyRow .link{min-height:40px;padding:0}
+.historyState{font-weight:650;font-size:14px}
+@media(max-width:375px){.daykey{font-size:12px;gap:4px 8px}.daykey span:before{margin-right:4px}.graphTabs button{font-size:13px;padding:5px 2px}.weekBar small{font-size:12px}.rowMark button,.markActions button{font-size:14px}.trackTitle strong{font-size:14px}.seeProgress{font-size:13px}}
+@media(min-width:700px){.rowMark button,.markActions button{max-width:240px}.dayTrack{display:grid;grid-template-columns:1fr 1fr;gap:4px 22px;align-items:center;margin:10px 0}.dayTrack .markActions{grid-column:2;grid-row:1}.dayTrack .trackNums{grid-column:2;margin:0}.dayTrack small{grid-column:1/-1}.progressPanel .graphTabs{max-width:540px}.meter{height:138px}}
+
+.srTxt{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#who .selector small+svg{margin-left:auto}
+.daykey span:last-child:before{display:inline-block;background:transparent;outline:1px solid #827a99;outline-offset:-1px}
+.daykey{justify-content:flex-start;column-gap:12px}
+.tinyTime,.hasIcon,.effortLine b,.toolsJump,.heroSymbol{display:inline-flex;align-items:center;gap:6px}
+.tinyTime{gap:4px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+.tinyTime .icon{width:15px;height:15px}
+button .icon,.toolsJump .icon{width:20px;height:20px;flex-shrink:0}
+.exerciseTrack .rowMark .icon{width:19px;height:19px}
+.rowMark button,.markActions button{gap:5px}
+.hasIcon{display:flex}
+.quickHelp{margin:4px 0;color:var(--ink);border-bottom:1px solid var(--line);font-size:15px}
+.quickHelp summary{padding:9px 2px;gap:9px;font-weight:650}
+.quickHelp summary .icon,.effortLine .icon,.hasIcon .icon,.tileTools .icon{width:21px;height:21px;color:var(--violet)}
+.quickHelp[open]>summary{border:none;margin-bottom:0}
+.quickHelp p{margin:4px 0 12px}
+.quickHelp:has(>summary>.icon:first-child){background:none}
+.quickHelp.warm .icon,.quickHelp.risk .icon{color:#ab5816}
+.quickHelp.risk summary{color:#8e4513}
+.focusBox.quickHelp{padding:0}
+.effortLine{margin:8px 0}
+.effortLine b{font-size:15px}
+.workTotal{padding:8px 12px;margin:6px 0}
+.tileTools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+.tileTools button{gap:9px;justify-content:flex-start;text-align:left;font-size:14px;padding:12px;min-height:56px}
+.tileTools button .icon{height:22px;width:22px}
+.tileTools button.danger .icon{color:inherit}
+.heroSymbol .icon{width:42px;height:42px;color:var(--peach)}
+.hero p:empty{display:none}
+.hero .peach{margin-top:8px}
+.hero h2{margin:8px 0}
+.hero{padding:21px}
+#progress .graphTabs button{flex-wrap:wrap}
+#editMovement .field{font-size:14px}
+.exerciseTrack .editBar{margin:0 0 10px}
+.exercise[open] .xbody .quickHelp{width:100%;margin:4px 0 0}
+.exercise[open] .xbody>div:last-child{min-width:0;flex:1}
+.exercise .xbody .quickHelp summary{font-size:14px}
+.exerciseTrack summary>span:nth-last-child(1){min-width:0}
+body .exerciseTrack .rowMark{margin-top:9px;padding-top:9px}
+body .exerciseTrack .rowMark .yesMark[aria-pressed=false],body .exerciseTrack .rowMark .noMark[aria-pressed=false]{background:transparent}
+body .exerciseTrack .rowMark .yesMark[aria-pressed=false] .icon{background:#e2f5ee}
+body .exerciseTrack .rowMark .noMark[aria-pressed=false] .icon{background:#ffedf1}
+body .exerciseTrack .rowMark [aria-pressed=false] .icon{width:26px;height:26px;padding:4px;border-radius:50%}
+@media(min-width:700px){.tileTools{grid-template-columns:repeat(3,minmax(0,1fr))}.exerciseTrack:has(details.exercise:not([open])){display:flex;align-items:center;gap:12px}.exerciseTrack:has(details.exercise:not([open])) .exercise{flex:1}.exercise:not([open])+.rowMark{border:0;min-width:290px;margin:0;padding:0}}
+@media(max-width:480px){.tileTools button{font-size:13px;gap:6px;padding:9px}.tileTools button .icon{width:20px;height:20px}.exerciseTrack.card{padding:12px 14px 8px}.exerciseTrack .rowMark button{padding:6px 1px}.workTotal{font-size:14px}.effortLine b{font-size:14px}.dayTrack{padding:4px 0 10px}.markActions button,.rowMark button{font-size:14px}.markActions button .icon{width:18px;height:18px}.daykey{gap:4px 10px}.heroSymbol .icon{height:32px;width:32px}}
+@media(max-width:350px){.daykey{font-size:11.5px;gap:3px 7px}.tileTools button{flex-direction:column;text-align:center;justify-content:center}.effortLine b{font-size:13px}}
